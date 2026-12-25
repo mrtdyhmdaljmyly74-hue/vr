@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VR Key & Door Test</title>
+<style>
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#111; font-family:Arial,sans-serif; }
+  #info {
+    position:fixed; left:50%; top:14px; transform:translateX(-50%);
+    color:white; background:rgba(0,0,0,.68); padding:10px 14px;
+    border-radius:12px; text-align:center; z-index:5; width:min(88%,520px);
+    line-height:1.4; font-size:14px; pointer-events:none;
+  }
+  #status { color:#9cff9c; font-weight:bold; }
+  #win {
+    display:none; position:fixed; inset:0; z-index:10; align-items:center;
+    justify-content:center; flex-direction:column; background:rgba(0,35,12,.78);
+    color:#8dff9d; text-align:center; font-size:clamp(38px,9vw,76px);
+    font-weight:900; text-shadow:0 0 22px #20ff55;
+  }
+  #win small { color:white; font-size:18px; margin-top:12px; text-shadow:none; }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<div id="info">
+  <b>VR KEY &amp; DOOR TEST</b><br>
+  Put on Quest 3S, press <b>Enter VR</b>, then point the RIGHT controller's green ray.<br>
+  <span id="status">Find the key on the table.</span>
+</div>
+<div id="win">YOU WIN!<small>You unlocked the door.</small></div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { VRButton } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bb4c8);
+scene.fog = new THREE.Fog(0x9bb4c8, 9, 24);
+
+const playerRig = new THREE.Group();
+scene.add(playerRig);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 60);
+camera.position.set(0, 1.65, 4.4);
+playerRig.add(camera);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+document.body.appendChild(VRButton.createButton(renderer));
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x566070, 2.0));
+const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+sun.position.set(-3, 7, 4);
+sun.castShadow = true;
+scene.add(sun);
+
+const mat = (color, roughness=0.8, metalness=0) =>
+  new THREE.MeshStandardMaterial({ color, roughness, metalness });
+
+const wood = mat(0x80502e), darkWood = mat(0x4b2c1c), floorMat = mat(0x77716a);
+const wallMat = mat(0xd4d0c5), metal = mat(0xb9c4ce, 0.28, 0.8), gold = mat(0xd9a928, 0.32, 0.65);
+
+function box(name, size, position, material, parent=scene) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+  mesh.name = name; mesh.position.set(...position); mesh.castShadow = true; mesh.receiveShadow = true;
+  parent.add(mesh); return mesh;
+}
+
+// Room: open front so the player can see the scene.
+box('floor', [8, .18, 8], [0, -.1, 0], floorMat);
+box('back wall', [8, 3.2, .18], [0, 1.5, -4], wallMat);
+box('left wall', [.18, 3.2, 8], [-4, 1.5, 0], wallMat);
+box('right wall', [.18, 3.2, 8], [4, 1.5, 0], wallMat);
+box('ceiling', [8, .15, 8], [0, 3.1, 0], mat(0xaaa69c));
+
+// Table in the left/center area.
+box('table top', [1.8, .16, 1.1], [-1.15, .92, -.65], wood);
+for (const x of [-1.9, -.4]) for (const z of [-1.05, -.25])
+  box('table leg', [.12, .9, .12], [x, .43, z], darkWood);
+
+// Key: gold shaft, ring, and teeth; all parts grouped as one selectable object.
+const key = new THREE.Group();
+key.name = 'key';
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.42,16), gold);
+shaft.rotation.z = Math.PI/2; shaft.position.x = .08; shaft.castShadow = true; key.add(shaft);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.105,.027,10,24), gold);
+ring.position.x = -.18; ring.castShadow = true; key.add(ring);
+const tooth1 = box('key tooth', [.08,.09,.055], [.22,-.12,0], gold, key);
+const tooth2 = box('key tooth', [.06,.07,.055], [.13,-.11,0], gold, key);
+key.position.set(-1.15, 1.12, -.65);
+scene.add(key);
+
+// Door at the back-right. Pivot is on its left edge so it swings open.
+const doorPivot = new THREE.Group();
+doorPivot.position.set(1.15, 0, -3.88);
+scene.add(doorPivot);
+const door = box('door', [1.35, 2.65, .13], [.675, 1.325, 0], darkWood, doorPivot);
+door.userData.isDoor = true;
+const handle = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), gold);
+handle.position.set(1.12, 1.25, .1); doorPivot.add(handle);
+box('door frame top', [1.55,.15,.25], [1.15,2.75,-3.88], wood);
+box('door frame left', [.15,2.8,.25], [.35,1.35,-3.88], wood);
+box('door frame right', [.15,2.8,.25], [1.95,1.35,-3.88], wood);
+
+// Small sign above the table.
+const signCanvas = document.createElement('canvas');
+signCanvas.width=512; signCanvas.height=128;
+const ctx=signCanvas.getContext('2d');
+ctx.fillStyle='#33251a'; ctx.fillRect(0,0,512,128);
+ctx.fillStyle='#fff'; ctx.font='bold 48px Arial'; ctx.textAlign='center';
+ctx.fillText('TAKE THE KEY',256,80);
+const signTex = new THREE.CanvasTexture(signCanvas);
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.8,.45), new THREE.MeshBasicMaterial({map:signTex}));
+sign.position.set(-1.15,2.05,-1.25); scene.add(sign);
+
+// XR controllers and visible green pointer ray on the RIGHT controller.
+const controller0 = renderer.xr.getController(0);
+const controller1 = renderer.xr.getController(1);
+scene.add(controller0, controller1);
+
+const rayGeometry = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-8)
+]);
+const rayMaterial = new THREE.LineBasicMaterial({color:0x22ff55});
+const ray = new THREE.Line(rayGeometry, rayMaterial);
+controller1.add(ray);
+
+const dot = new THREE.Mesh(new THREE.SphereGeometry(.045,12,12), new THREE.MeshBasicMaterial({color:0x39ff66}));
+scene.add(dot);
+
+const raycaster = new THREE.Raycaster();
+const tempMatrix = new THREE.Matrix4();
+let hasKey = false, doorOpen = false, win = false, doorTarget = 0;
+const status = document.getElementById('status');
+const winPanel = document.getElementById('win');
+
+function setStatus(s) { status.textContent = s; }
+
+function rightController() {
+  const session = renderer.xr.getSession();
+  if (!session) return controller1;
+  const source = Array.from(session.inputSources).find(s => s.handedness === 'right');
+  if (!source) return controller1;
+  const index = Array.from(session.inputSources).indexOf(source);
+  return renderer.xr.getController(index);
+}
+
+function getIntersections(ctrl) {
+  tempMatrix.identity().extractRotation(ctrl.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+  raycaster.ray.direction.set(0,0,-1).applyMatrix4(tempMatrix).normalize();
+  const targets = hasKey ? [door] : [key];
+  return raycaster.intersectObjects(targets, true);
+}
+
+function interact(ctrl) {
+  if (win) return;
+  const hits = getIntersections(ctrl);
+  if (!hits.length) return;
+  let obj = hits[0].object;
+  while (obj && obj !== key && obj !== door) obj = obj.parent;
+  if (!hasKey && obj === key) {
+    hasKey = true;
+    // Attach the key to the right controller, just below the grip.
+    key.removeFromParent();
+    ctrl.add(key);
+    key.position.set(0, -.08, -.22);
+    key.rotation.set(.3, 0, 0);
+    setStatus('Key collected! Point at the door and press Trigger.');
+  } else if (hasKey && obj === door) {
+    doorOpen = true; doorTarget = -Math.PI/2;
+    hasKey = false;
+    key.removeFromParent();
+    scene.add(key); key.visible = false;
+    setStatus('Door unlocked!');
+    setTimeout(() => {
+      win = true;
+      winPanel.style.display = 'flex';
+    }, 1200);
+  }
+}
+controller0.addEventListener('select', () => interact(controller0));
+controller1.addEventListener('select', () => interact(controller1));
+
+const clock = new THREE.Clock();
+function animate() {
+  const dt = Math.min(clock.getDelta(), .05);
+
+  // Smooth door opening.
+  if (doorOpen) doorPivot.rotation.y += (doorTarget - doorPivot.rotation.y) * Math.min(1, dt*3);
+
+  // Green ray follows the right controller and ends at the pointed object.
+  const ctrl = rightController();
+  const hits = getIntersections(ctrl);
+  const end = hits.length ? hits[0].point : new THREE.Vector3(0,0,-8).applyMatrix4(ctrl.matrixWorld);
+  dot.position.copy(end);
+  dot.visible = renderer.xr.isPresenting && hits.length > 0;
+
+  // Basic left-stick locomotion for Quest controllers.
+  const session = renderer.xr.getSession();
+  if (session && renderer.xr.isPresenting) {
+    const leftSource = Array.from(session.inputSources).find(s => s.handedness === 'left');
+    if (leftSource && leftSource.gamepad) {
+      const axes = leftSource.gamepad.axes;
+      // Standard WebXR gamepad mapping: thumbstick commonly appears at axes 2/3.
+      const x = axes.length >= 4 ? axes[2] : (axes[0] || 0);
+      const y = axes.length >= 4 ? axes[3] : (axes[1] || 0);
+      if (Math.abs(x) > .12 || Math.abs(y) > .12) {
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0; forward.normalize();
+        const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0,1,0)).negate();
+        const move = forward.multiplyScalar(-y).add(right.multiplyScalar(x));
+        if (move.lengthSq() > 0) move.normalize().multiplyScalar(2.0*dt);
+        playerRig.position.add(move);
+        playerRig.position.x = THREE.MathUtils.clamp(playerRig.position.x, -3.5, 3.5);
+        playerRig.position.z = THREE.MathUtils.clamp(playerRig.position.z, -3.5, 3.5);
+      }
+    }
+  }
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(animate);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.xr.addEventListener('sessionstart', () => setStatus('VR active. Point with the RIGHT controller and press Trigger.'));
+renderer.xr.addEventListener('sessionend', () => setStatus('VR ended. Press Enter VR to try again.'));
+</script>
+</body>
+</html>
