@@ -4,138 +4,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MR Creator</title>
-
+<title>MR Creator - Draw & Place</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d16;color:white;
- font-family:Arial;overflow:hidden
-}
+body{margin:0;background:#080d16;color:white;font-family:Arial;overflow:hidden}
 canvas{position:fixed;inset:0}
-#ui{
- position:fixed;inset:0;z-index:5;
- pointer-events:none
+#setup{
+ position:fixed;z-index:10;top:12px;left:12px;right:12px;
+ padding:13px;background:#101a2aee;border:1px solid #52667e;
+ border-radius:15px;display:flex;gap:9px;align-items:center;flex-wrap:wrap
 }
-button,input{font:inherit}
+#setup input{max-width:190px;min-width:100px}
 button{
- color:white;background:#202e40;
- border:1px solid #52667e;
- border-radius:12px;padding:11px
+ background:#087c6b;color:white;border:1px solid #3b9d8b;
+ border-radius:12px;padding:12px;font-weight:bold
 }
-#top{
- position:absolute;top:12px;left:12px;right:12px;
- display:flex;justify-content:space-between
-}
-#brand{
- background:#101b2a;padding:12px;border-radius:12px
-}
-#open{pointer-events:auto;background:#087c6b}
-#panel{
- pointer-events:auto;position:absolute;
- right:12px;top:65px;
- width:min(350px,calc(100% - 24px));
- max-height:72vh;overflow:auto;
- background:#101a2af5;
- border:1px solid #52667e;
- border-radius:18px;padding:14px
-}
-#panel.hidden{display:none}
-#panel h2{cursor:grab;touch-action:none}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.tabs button.active{background:#087c6b}
-.section{margin-top:12px}
-h2{font-size:20px}
-h3{font-size:16px}
-p{font-size:13px;line-height:1.6;color:#cbd5e1}
-label{display:block;margin-top:12px;font-size:13px}
-input[type=range],input[type=file]{width:100%;margin-top:7px}
-.wide{width:100%;margin-top:9px}
-.green{background:#087c6b}
+#enter{background:#00a985}
 #status{
- position:absolute;bottom:12px;left:10px;right:10px;
- text-align:center;font-size:12px;
- text-shadow:0 2px 4px black
-}
-#enter{
- position:fixed;z-index:8;bottom:55px;
- left:50%;transform:translateX(-50%);
- background:#087c6b;border:0;padding:15px 22px;
- font-weight:bold
+ position:fixed;z-index:11;bottom:12px;left:10px;right:10px;
+ text-align:center;background:#101a2acc;padding:10px;
+ border-radius:12px;font-size:13px;pointer-events:none
 }
 </style>
 </head>
-
 <body>
 
-<div id="ui">
-
- <div id="top">
-  <div id="brand">MR CREATOR</div>
-  <button id="open">القائمة</button>
- </div>
-
- <div id="panel">
-
-  <h2>MR Creator</h2>
-
-  <div class="tabs">
-   <button class="active" data-tab="add">ADD</button>
-   <button data-tab="light">LIGHT</button>
-   <button data-tab="models">MODELS</button>
-  </div>
-
-  <section id="add" class="section">
-   <h3>Texture Loop</h3>
-   <p>حدد زاويتين باستخدام Trigger اليمين، ثم اختر الصورة وأنشئ الحركة.</p>
-
-   <label>صورة Texture</label>
-   <input id="image" type="file" accept="image/*">
-
-   <label>عدد العناصر: <span id="countV">12</span></label>
-   <input id="count" type="range" min="2" max="40" value="12">
-
-   <label>السرعة: <span id="speedV">1</span></label>
-   <input id="speed" type="range" min=".2" max="4" step=".1" value="1">
-
-   <label>الحجم: <span id="sizeV">1</span></label>
-   <input id="size" type="range" min=".2" max="2" step=".1" value="1">
-
-   <button class="wide green" id="create">إنشاء Texture Loop</button>
-   <button class="wide" id="redraw">إعادة تحديد التخطيط</button>
-   <button class="wide" id="clear">مسح العناصر</button>
-  </section>
-
-  <section id="light" class="section" hidden>
-   <h3>RGB Light</h3>
-   <p>إضاءة افتراضية داخل النظارة.</p>
-
-   <label>R <span id="rv">12</span></label>
-   <input id="r" type="range" min="0" max="255" value="12">
-
-   <label>G <span id="gv">3</span></label>
-   <input id="g" type="range" min="0" max="255" value="3">
-
-   <label>B <span id="bv">9</span></label>
-   <input id="b" type="range" min="0" max="255" value="9">
-
-   <button class="wide green" id="applyLight">تطبيق RGB</button>
-   <button class="wide" id="removeLight">إزالة الضوء</button>
-  </section>
-
-  <section id="models" class="section" hidden>
-   <h3>Models</h3>
-   <button class="wide" id="ghost">👻 Ghost</button>
-   <button class="wide" id="cloud">☁ Clouds</button>
-   <button class="wide" id="clock">🕒 Clock</button>
-  </section>
-
- </div>
-
- <div id="status">اضغط دخول Mixed Reality للبدء.</div>
+<div id="setup">
+ <strong>MR CREATOR</strong>
+ <label>Texture: <input id="image" type="file" accept="image/*"></label>
+ <button id="enter">دخول Mixed Reality</button>
 </div>
 
-<button id="enter">دخول Mixed Reality</button>
+<div id="status">حمّل صورة Texture إن أردت، ثم ادخل Mixed Reality.</div>
 
 <script type="importmap">
 {
@@ -148,14 +48,14 @@ input[type=range],input[type=file]{width:100%;margin-top:7px}
 <script type="module">
 import * as THREE from 'three';
 
-const $ = id => document.getElementById(id);
-const say = t => $('status').textContent=t;
+const $=id=>document.getElementById(id);
+const say=t=>$('status').textContent=t;
 
-// =================================
-// RENDERER
-// =================================
+// =====================================
+// THREE.JS
+// =====================================
 
-const renderer = new THREE.WebGLRenderer({
+const renderer=new THREE.WebGLRenderer({
  alpha:true,
  antialias:true
 });
@@ -163,100 +63,25 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.xr.enabled=true;
-
-// لا نطلب local-floor كميزة إلزامية
 renderer.xr.setReferenceSpaceType('local');
-
 renderer.setClearColor(0x000000,0);
+
 document.body.appendChild(renderer.domElement);
 
-// =================================
-// SCENE
-// =================================
+const scene=new THREE.Scene();
 
-const scene = new THREE.Scene();
-
-const camera = new THREE.PerspectiveCamera(
+const camera=new THREE.PerspectiveCamera(
  70,innerWidth/innerHeight,.01,100
 );
 
-scene.add(new THREE.HemisphereLight(
- 0xffffff,0x445566,1.5
-));
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,1.5));
 
-const rig = new THREE.Group();
-scene.add(rig);
-rig.add(camera);
+const ambient=new THREE.AmbientLight(0xffffff,.5);
+scene.add(ambient);
 
-// =================================
-// 3D MENU
-// =================================
-
-// لوحة ثلاثية الأبعاد تظهر داخل النظارة
-const menuCanvas = document.createElement('canvas');
-menuCanvas.width=1024;
-menuCanvas.height=600;
-
-const ctx=menuCanvas.getContext('2d');
-
-const menuTexture = new THREE.CanvasTexture(menuCanvas);
-
-const menuMaterial = new THREE.MeshBasicMaterial({
- map:menuTexture,
- transparent:true,
- depthTest:false,
- side:THREE.DoubleSide
-});
-
-const menuMesh = new THREE.Mesh(
- new THREE.PlaneGeometry(1.25,.73),
- menuMaterial
-);
-
-camera.add(menuMesh);
-menuMesh.position.set(0,.15,-1.45);
-
-let menu3DVisible=true;
-
-function update3DMenu(){
-
- ctx.clearRect(0,0,1024,600);
-
- ctx.fillStyle='rgba(8,18,34,.94)';
- ctx.fillRect(0,0,1024,600);
-
- ctx.strokeStyle='#00e6a0';
- ctx.lineWidth=7;
- ctx.strokeRect(8,8,1008,584);
-
- ctx.fillStyle='#00e6a0';
- ctx.font='bold 65px Arial';
- ctx.textAlign='center';
- ctx.fillText('MR CREATOR',512,105);
-
- ctx.fillStyle='white';
- ctx.font='bold 38px Arial';
- ctx.fillText('MIXED REALITY',512,175);
-
- ctx.font='32px Arial';
- ctx.fillText('ADD       LIGHT       MODELS',512,270);
-
- ctx.fillStyle='#b9d8d5';
- ctx.font='27px Arial';
- ctx.fillText('LEFT TRIGGER : MENU',512,390);
- ctx.fillText('RIGHT TRIGGER : DRAW AREA',512,450);
-
- ctx.fillStyle='#00e6a0';
- ctx.fillText('Your room - Your creations',512,530);
-
- menuTexture.needsUpdate=true;
-}
-
-update3DMenu();
-
-// =================================
+// =====================================
 // CONTROLLERS
-// =================================
+// =====================================
 
 const controllers=[
  renderer.xr.getController(0),
@@ -266,118 +91,219 @@ const controllers=[
 controllers.forEach(c=>scene.add(c));
 
 const rayMaterial=new THREE.LineBasicMaterial({
- color:0x00ff88
+ color:0x00ff66
 });
 
 controllers.forEach(c=>{
- const line=new THREE.Line(
+ const ray=new THREE.Line(
   new THREE.BufferGeometry().setFromPoints([
    new THREE.Vector3(0,0,0),
-   new THREE.Vector3(0,0,-3)
+   new THREE.Vector3(0,0,-4)
   ]),
   rayMaterial
  );
- c.add(line);
+ c.add(ray);
 });
 
-// =================================
-// HTML MENU
-// =================================
+// =====================================
+// 3D MENU
+// =====================================
 
-let menuOpen=true;
+const menuCanvas=document.createElement('canvas');
+menuCanvas.width=1024;
+menuCanvas.height=768;
 
-function toggleMenu(){
- menuOpen=!menuOpen;
- $('panel').classList.toggle('hidden',!menuOpen);
+const ctx=menuCanvas.getContext('2d');
 
- menu3DVisible=menuOpen;
- menuMesh.visible=menu3DVisible;
+const menuTexture=new THREE.CanvasTexture(menuCanvas);
+
+const menuMaterial=new THREE.MeshBasicMaterial({
+ map:menuTexture,
+ transparent:true,
+ side:THREE.DoubleSide,
+ depthTest:false
+});
+
+const menuMesh=new THREE.Mesh(
+ new THREE.PlaneGeometry(1.25,.94),
+ menuMaterial
+);
+
+menuMesh.renderOrder=10;
+scene.add(menuMesh);
+
+let menuVisible=true;
+let activeMode='ADD';
+let selectedModel='GHOST';
+
+function roundRect(x,y,w,h,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
 }
 
-$('open').onclick=toggleMenu;
+function drawMenu(){
 
-document.querySelectorAll('[data-tab]').forEach(btn=>{
- btn.onclick=()=>{
-  document.querySelectorAll('[data-tab]').forEach(b=>{
-   b.classList.remove('active');
-  });
-  btn.classList.add('active');
+ ctx.clearRect(0,0,1024,768);
 
-  ['add','light','models'].forEach(id=>{
-   $(id).hidden=id!==btn.dataset.tab;
+ roundRect(0,0,1024,768,30,'rgba(7,17,32,.96)');
+
+ ctx.strokeStyle='#00e6a0';
+ ctx.lineWidth=7;
+ ctx.strokeRect(7,7,1010,754);
+
+ ctx.textAlign='center';
+ ctx.fillStyle='#00e6a0';
+ ctx.font='bold 62px Arial';
+ ctx.fillText('MR CREATOR',512,95);
+
+ ctx.fillStyle='white';
+ ctx.font='30px Arial';
+ ctx.fillText('MIXED REALITY STUDIO',512,145);
+
+ const tabs=[
+  {x:45,w:290,name:'ADD'},
+  {x:367,w:290,name:'LIGHT'},
+  {x:689,w:290,name:'MODELS'}
+ ];
+
+ tabs.forEach(t=>{
+  roundRect(
+   t.x,205,t.w,115,20,
+   activeMode===t.name?'#087c6b':'#26384d'
+  );
+  ctx.fillStyle='white';
+  ctx.font='bold 38px Arial';
+  ctx.fillText(t.name,t.x+t.w/2,276);
+ });
+
+ ctx.fillStyle='#b8d9d3';
+ ctx.font='27px Arial';
+
+ if(activeMode==='ADD'){
+  ctx.fillText('TEXTURE / WATERFALL',512,390);
+  roundRect(190,430,644,105,18,'#164d4a');
+  ctx.fillStyle='white';
+  ctx.font='32px Arial';
+  ctx.fillText('ارسم حدود المنطقة بالـ Trigger',512,496);
+ }
+
+ if(activeMode==='LIGHT'){
+  ctx.fillText('RGB VIRTUAL LIGHT',512,390);
+  roundRect(190,430,644,105,18,'#164d4a');
+  ctx.fillStyle='white';
+  ctx.font='32px Arial';
+  ctx.fillText('ارسم مكان الإضاءة',512,496);
+ }
+
+ if(activeMode==='MODELS'){
+  ctx.fillText('CHOOSE YOUR MODEL',512,380);
+
+  const models=[
+   {x:100,name:'GHOST'},
+   {x:390,name:'CLOUD'},
+   {x:680,name:'CLOCK'}
+  ];
+
+  models.forEach(m=>{
+   roundRect(
+    m.x,420,245,100,18,
+    selectedModel===m.name?'#087c6b':'#26384d'
+   );
+   ctx.fillStyle='white';
+   ctx.font='bold 27px Arial';
+   ctx.fillText(m.name,m.x+122,482);
   });
+ }
+
+ ctx.fillStyle='#9bb5b5';
+ ctx.font='25px Arial';
+ ctx.fillText('LEFT TRIGGER: MENU',512,635);
+ ctx.fillText('HOLD RIGHT TRIGGER: DRAW',512,680);
+ ctx.fillText('RELEASE: FINISH',512,725);
+
+ menuTexture.needsUpdate=true;
+}
+
+drawMenu();
+
+// =====================================
+// SPATIAL SETUP
+// =====================================
+
+let spatialReady=false;
+let drawingPlane=null;
+let planeOrigin=new THREE.Vector3();
+let axisX=new THREE.Vector3();
+let axisY=new THREE.Vector3();
+let planeNormal=new THREE.Vector3();
+
+function setupSpatial(){
+
+ camera.updateWorldMatrix(true,false);
+
+ const q=new THREE.Quaternion();
+ camera.getWorldQuaternion(q);
+ camera.getWorldPosition(planeOrigin);
+
+ const forward=new THREE.Vector3(0,0,-1).applyQuaternion(q);
+
+ // القائمة أمام المستخدم
+ menuMesh.position.copy(planeOrigin)
+  .addScaledVector(forward,1.35);
+
+ menuMesh.quaternion.copy(q);
+
+ // مستوى الرسم أمام المستخدم
+ drawingPlane={
+  point:planeOrigin.clone().addScaledVector(forward,2),
+  normal:new THREE.Vector3(0,0,1).applyQuaternion(q)
  };
-});
 
-// =================================
-// MOVE HTML MENU BY TOUCH
-// =================================
+ planeOrigin.copy(drawingPlane.point);
+ planeNormal.copy(drawingPlane.normal);
 
-const panel=$('panel');
-const handle=panel.querySelector('h2');
+ axisX.set(1,0,0).applyQuaternion(q).normalize();
+ axisY.set(0,1,0).applyQuaternion(q).normalize();
 
-let dragging=false,dx=0,dy=0;
+ spatialReady=true;
+}
 
-handle.addEventListener('pointerdown',e=>{
- dragging=true;
- const r=panel.getBoundingClientRect();
- dx=e.clientX-r.left;
- dy=e.clientY-r.top;
- panel.style.right='auto';
- handle.setPointerCapture(e.pointerId);
-});
+function planeToWorld(x,y){
+ return planeOrigin.clone()
+  .addScaledVector(axisX,x)
+  .addScaledVector(axisY,y);
+}
 
-handle.addEventListener('pointermove',e=>{
- if(!dragging)return;
+function worldToPlane(p){
+ const d=p.clone().sub(planeOrigin);
+ return new THREE.Vector2(d.dot(axisX),d.dot(axisY));
+}
 
- panel.style.left=Math.max(
-  0,Math.min(innerWidth-panel.offsetWidth,e.clientX-dx)
- )+'px';
-
- panel.style.top=Math.max(
-  0,Math.min(innerHeight-panel.offsetHeight,e.clientY-dy)
- )+'px';
-});
-
-handle.addEventListener('pointerup',()=>dragging=false);
-handle.addEventListener('pointercancel',()=>dragging=false);
-
-// =================================
-// DRAWING
-// =================================
+// =====================================
+// RAYCASTING AND CIRCLE CURSOR
+// =====================================
 
 const raycaster=new THREE.Raycaster();
 const origin=new THREE.Vector3();
 const direction=new THREE.Vector3();
 const hit=new THREE.Vector3();
 
-let drawingPlane=null;
-let drawingPoints=[];
-let selectedArea=null;
-let selectedFrame=null;
+const cursor=new THREE.Mesh(
+ new THREE.RingGeometry(.018,.032,32),
+ new THREE.MeshBasicMaterial({
+  color:0x00ff66,
+  side:THREE.DoubleSide,
+  depthTest:false
+ })
+);
 
-function makeDrawingPlane(){
+cursor.visible=false;
+cursor.renderOrder=20;
+scene.add(cursor);
 
- const pos=new THREE.Vector3();
- const quat=new THREE.Quaternion();
-
- camera.getWorldPosition(pos);
- camera.getWorldQuaternion(quat);
-
- const normal=new THREE.Vector3(0,0,1)
-  .applyQuaternion(quat);
-
- const forward=new THREE.Vector3(0,0,-1)
-  .applyQuaternion(quat);
-
- pos.addScaledVector(forward,2);
-
- drawingPlane=new THREE.Plane()
-  .setFromNormalAndCoplanarPoint(normal,pos);
-}
-
-function getControllerHit(controller){
-
+function setRay(controller){
  controller.updateMatrixWorld(true);
  controller.getWorldPosition(origin);
 
@@ -386,141 +312,265 @@ function getControllerHit(controller){
   .normalize();
 
  raycaster.set(origin,direction);
-
- return raycaster.ray.intersectPlane(
-  drawingPlane,hit
- );
 }
 
-function axes(){
+function getDrawingHit(controller){
+ if(!drawingPlane)return null;
 
- const normal=drawingPlane.normal;
- const ref=new THREE.Vector3(0,1,0);
+ setRay(controller);
 
- if(Math.abs(normal.dot(ref))>.95)ref.set(1,0,0);
+ const p=raycaster.ray.intersectPlane(
+  new THREE.Plane().setFromNormalAndCoplanarPoint(
+   drawingPlane.normal,drawingPlane.point
+  ),
+  new THREE.Vector3()
+ );
 
- const x=new THREE.Vector3().crossVectors(ref,normal).normalize();
- const y=new THREE.Vector3().crossVectors(normal,x).normalize();
+ return p;
+}
+
+function updateCursor(controller){
+
+ if(!spatialReady || !renderer.xr.isPresenting){
+  cursor.visible=false;
+  return;
+ }
+
+ setRay(controller);
+
+ // إذا كان الشعاع على القائمة، ضع الدائرة عليها
+ if(menuVisible){
+  const menuHits=raycaster.intersectObject(menuMesh);
+
+  if(menuHits.length){
+   cursor.visible=true;
+   cursor.position.copy(menuHits[0].point);
+   cursor.quaternion.copy(menuMesh.quaternion);
+   return;
+  }
+ }
+
+ const p=getDrawingHit(controller);
+
+ if(p){
+  cursor.visible=true;
+  cursor.position.copy(p);
+  cursor.quaternion.setFromUnitVectors(
+   new THREE.Vector3(0,0,1),
+   planeNormal
+  );
+ }else{
+  cursor.visible=false;
+ }
+}
+
+// =====================================
+// MENU BUTTON SELECTION
+// =====================================
+
+function activateMenuAt(controller){
+
+ setRay(controller);
+
+ const hits=raycaster.intersectObject(menuMesh);
+
+ if(!hits.length)return false;
+
+ const uv=hits[0].uv;
+
+ if(!uv)return false;
+
+ const x=uv.x*1024;
+ const y=(1-uv.y)*768;
+
+ if(y>205 && y<320){
+
+  if(x<340)activeMode='ADD';
+  else if(x<680)activeMode='LIGHT';
+  else activeMode='MODELS';
+
+  drawMenu();
+  say('القسم المحدد: '+activeMode);
+  return true;
+ }
+
+ if(activeMode==='MODELS' && y>410 && y<535){
+
+  if(x<350)selectedModel='GHOST';
+  else if(x<650)selectedModel='CLOUD';
+  else selectedModel='CLOCK';
+
+  drawMenu();
+  say('تم اختيار: '+selectedModel);
+  return true;
+ }
+
+ return true;
+}
+
+// =====================================
+// DRAWING SYSTEM
+// =====================================
+
+let drawing=false;
+let drawPoints=[];
+let drawingLine=null;
+let savedLines=[];
+
+function startDrawing(controller){
+
+ const p=getDrawingHit(controller);
+
+ if(!p){
+  say('وجّه الدائرة الخضراء إلى سطح الرسم.');
+  return;
+ }
+
+ drawing=true;
+ drawPoints=[worldToPlane(p)];
+
+ if(drawingLine){
+  scene.remove(drawingLine);
+  drawingLine.geometry.dispose();
+  drawingLine=null;
+ }
+
+ say('بدأ الرسم... حرّك يدك وارفع إصبعك للإنهاء.');
+}
+
+function addDrawingPoint(controller){
+
+ if(!drawing)return;
+
+ const p=getDrawingHit(controller);
+ if(!p)return;
+
+ const local=worldToPlane(p);
+ const last=drawPoints[drawPoints.length-1];
+
+ if(last && last.distanceTo(local)<.012)return;
+
+ drawPoints.push(local);
+
+ updateDrawingLine();
+}
+
+function updateDrawingLine(){
+
+ if(drawingLine){
+  scene.remove(drawingLine);
+  drawingLine.geometry.dispose();
+ }
+
+ const points=drawPoints.map(p=>planeToWorld(p.x,p.y));
+
+ if(points.length<2)return;
+
+ drawingLine=new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(points),
+  new THREE.LineBasicMaterial({
+   color:activeMode==='LIGHT'?0x55aaff:0x00ff77
+  })
+ );
+
+ scene.add(drawingLine);
+}
+
+function finishDrawing(){
+
+ if(!drawing)return;
+
+ drawing=false;
+
+ if(drawPoints.length<2){
+  say('الرسم قصير جداً. حاول مرة أخرى.');
+  drawPoints=[];
+  return;
+ }
+
+ if(drawingLine){
+  savedLines.push(drawingLine);
+  drawingLine=null;
+ }
+
+ if(activeMode==='ADD'){
+  createTextureEffect(drawPoints);
+  say('اكتمل تخطيط ADD!');
+ }
+
+ else if(activeMode==='LIGHT'){
+  createRGBEffect(drawPoints);
+  say('اكتمل تخطيط RGB!');
+ }
+
+ else if(activeMode==='MODELS'){
+  placeModel(drawPoints);
+  say('تم وضع الشكل في المكان المحدد!');
+ }
+
+ drawPoints=[];
+}
+
+// =====================================
+// POLYGON HELPERS
+// =====================================
+
+function boundsOf(points){
 
  return {
-  x,y,
-  origin:drawingPlane.coplanarPoint(new THREE.Vector3())
+  minX:Math.min(...points.map(p=>p.x)),
+  maxX:Math.max(...points.map(p=>p.x)),
+  minY:Math.min(...points.map(p=>p.y)),
+  maxY:Math.max(...points.map(p=>p.y))
  };
 }
 
-function worldToPlane(p){
- const a=axes();
- const d=p.clone().sub(a.origin);
- return new THREE.Vector2(d.dot(a.x),d.dot(a.y));
-}
+function pointInside(x,y,poly){
 
-function planeToWorld(x,y){
- const a=axes();
- return a.origin.addScaledVector(a.x,x).addScaledVector(a.y,y);
-}
+ let inside=false;
 
-function drawOutline(a,b){
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
 
- if(selectedFrame){
-  scene.remove(selectedFrame);
-  selectedFrame.geometry.dispose();
-  selectedFrame.material.dispose();
+  const a=poly[i];
+  const b=poly[j];
+
+  const cross=
+   ((a.y>y)!==(b.y>y)) &&
+   (x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x);
+
+  if(cross)inside=!inside;
  }
 
- const minX=Math.min(a.x,b.x);
- const maxX=Math.max(a.x,b.x);
- const minY=Math.min(a.y,b.y);
- const maxY=Math.max(a.y,b.y);
-
- const points=[
-  planeToWorld(minX,minY),
-  planeToWorld(maxX,minY),
-  planeToWorld(maxX,maxY),
-  planeToWorld(minX,maxY),
-  planeToWorld(minX,minY)
- ];
-
- selectedFrame=new THREE.Line(
-  new THREE.BufferGeometry().setFromPoints(points),
-  new THREE.LineBasicMaterial({color:0x00ff88})
- );
-
- scene.add(selectedFrame);
-
- return {minX,maxX,minY,maxY};
+ return inside;
 }
 
-function drawArea(controller){
+function randomInside(poly,b){
 
- if(!drawingPlane)makeDrawingPlane();
+ for(let i=0;i<100;i++){
+  const x=b.minX+Math.random()*(b.maxX-b.minX);
+  const y=b.minY+Math.random()*(b.maxY-b.minY);
 
- const point=getControllerHit(controller);
-
- if(!point){
-  say('وجّه الشعاع الأخضر نحو المنطقة.');
-  return;
+  if(pointInside(x,y,poly))return new THREE.Vector2(x,y);
  }
 
- drawingPoints.push(worldToPlane(point));
-
- if(drawingPoints.length===1){
-  say('تم تحديد الزاوية الأولى. حدد الزاوية الثانية.');
-  return;
- }
-
- const a=drawingPoints[0];
- const b=drawingPoints[1];
- drawingPoints=[];
-
- if(Math.abs(a.x-b.x)<.08 || Math.abs(a.y-b.y)<.08){
-  say('المساحة صغيرة جداً. أعد المحاولة.');
-  return;
- }
-
- selectedArea=drawOutline(a,b);
- say('تم تحديد التخطيط!');
+ return poly[0].clone();
 }
 
-// =================================
-// TRIGGER INPUT
-// =================================
+function polygonCenter(poly){
 
-controllers.forEach(controller=>{
+ const c=new THREE.Vector2();
 
- controller.addEventListener('selectstart',event=>{
+ poly.forEach(p=>c.add(p));
 
-  if(!renderer.xr.isPresenting)return;
+ return c.divideScalar(poly.length);
+}
 
-  const hand=event.inputSource.handedness;
+// =====================================
+// ADD: TEXTURE WATERFALL
+// =====================================
 
-  if(hand==='left'){
-
-   toggleMenu();
-   say(menuOpen?'القائمة مفتوحة':'القائمة مغلقة');
-
-  }else if(hand==='right'){
-
-   drawArea(controller);
-
-  }else{
-
-   say('تعذر تحديد اليد. استخدم القائمة على الشاشة.');
-
-  }
-
- });
-
-});
-
-// =================================
-// TEXTURE
-// =================================
-
-let texture=null;
-let sprites=[];
-
-let speed=1;
-let size=1;
+let loadedTexture=null;
+let particles=[];
 
 $('image').onchange=e=>{
 
@@ -530,173 +580,285 @@ $('image').onchange=e=>{
  const url=URL.createObjectURL(file);
 
  new THREE.TextureLoader().load(url,t=>{
-  texture?.dispose();
-  texture=t;
-  texture.colorSpace=THREE.SRGBColorSpace;
+  loadedTexture?.dispose();
+  loadedTexture=t;
+  loadedTexture.colorSpace=THREE.SRGBColorSpace;
   URL.revokeObjectURL(url);
-  say('تم تحميل الصورة.');
+  say('تم تحميل Texture. ادخل Mixed Reality وارسم المنطقة.');
  },undefined,()=>{
   URL.revokeObjectURL(url);
-  say('فشل تحميل الصورة.');
+  say('تعذر تحميل الصورة.');
  });
 
 };
 
-$('count').oninput=e=>{
- $('countV').textContent=e.target.value;
-};
+const fallbackCanvas=document.createElement('canvas');
+fallbackCanvas.width=128;
+fallbackCanvas.height=128;
 
-$('speed').oninput=e=>{
- speed=Number(e.target.value);
- $('speedV').textContent=speed.toFixed(1);
-};
+const fctx=fallbackCanvas.getContext('2d');
+const gradient=fctx.createRadialGradient(64,64,2,64,64,60);
+gradient.addColorStop(0,'rgba(255,255,255,1)');
+gradient.addColorStop(1,'rgba(80,220,255,0)');
+fctx.fillStyle=gradient;
+fctx.fillRect(0,0,128,128);
 
-$('size').oninput=e=>{
- size=Number(e.target.value);
- $('sizeV').textContent=size.toFixed(1);
-};
+const fallbackTexture=new THREE.CanvasTexture(fallbackCanvas);
 
-function clearSprites(){
- sprites.forEach(s=>{
-  scene.remove(s.mesh);
-  s.mesh.geometry.dispose();
-  s.mesh.material.dispose();
- });
- sprites=[];
-}
+function createTextureEffect(poly){
 
-$('create').onclick=()=>{
+ clearParticles();
 
- if(!texture){
-  say('اختر صورة أولاً.');
-  return;
- }
+ const b=boundsOf(poly);
 
- if(!selectedArea){
-  say('حدد التخطيط أولاً.');
-  return;
- }
-
- clearSprites();
-
- const {minX,maxX,minY,maxY}=selectedArea;
- const count=Number($('count').value);
+ const count=35;
 
  for(let i=0;i<count;i++){
 
-  const material=new THREE.MeshBasicMaterial({
-   map:texture,
+  const mat=new THREE.MeshBasicMaterial({
+   map:loadedTexture||fallbackTexture,
    transparent:true,
    side:THREE.DoubleSide,
    depthWrite:false
   });
 
   const mesh=new THREE.Mesh(
-   new THREE.PlaneGeometry(.18,.18),
-   material
+   new THREE.PlaneGeometry(.09,.13),
+   mat
   );
 
-  const phase=i/count;
-  const x=minX+Math.random()*(maxX-minX);
+  const p=randomInside(poly,b);
 
-  mesh.scale.setScalar(size);
-  mesh.position.copy(
-   planeToWorld(x,maxY-phase*(maxY-minY))
+  mesh.position.copy(planeToWorld(p.x,p.y));
+  mesh.quaternion.setFromUnitVectors(
+   new THREE.Vector3(0,0,1),planeNormal
   );
 
   scene.add(mesh);
 
-  sprites.push({
-   mesh,phase,x,
-   drift:(Math.random()-.5)*.1,
-   minX,maxX,minY,maxY
+  particles.push({
+   mesh,
+   poly:poly.map(p=>p.clone()),
+   bounds:b,
+   x:p.x,
+   y:p.y,
+   phase:Math.random(),
+   speed:.18+Math.random()*.35
   });
+
  }
-
- say('Texture Loop يعمل.');
-};
-
-// =================================
-// REDRAW / CLEAR
-// =================================
-
-$('redraw').onclick=()=>{
-
- drawingPoints=[];
- selectedArea=null;
-
- if(selectedFrame){
-  scene.remove(selectedFrame);
-  selectedFrame.geometry.dispose();
-  selectedFrame.material.dispose();
-  selectedFrame=null;
- }
-
- makeDrawingPlane();
- say('حدد زاوية البداية بالـTrigger اليمين.');
-
-};
-
-$('clear').onclick=()=>{
- clearSprites();
- say('تم مسح العناصر.');
-};
-
-// =================================
-// RGB LIGHT
-// =================================
-
-let light=null;
-
-for(const c of ['r','g','b']){
- $(c).oninput=e=>{
-  $(c+'v').textContent=e.target.value;
- };
 }
 
-$('applyLight').onclick=()=>{
+function clearParticles(){
 
- if(light)camera.remove(light);
+ particles.forEach(p=>{
+  scene.remove(p.mesh);
+  p.mesh.geometry.dispose();
+  p.mesh.material.dispose();
+ });
 
- const color=new THREE.Color(
-  Number($('r').value)/255,
-  Number($('g').value)/255,
-  Number($('b').value)/255
+ particles=[];
+}
+
+// =====================================
+// LIGHT
+// =====================================
+
+let rgbObjects=[];
+
+function clearRGB(){
+ rgbObjects.forEach(o=>{
+  scene.remove(o);
+ });
+ rgbObjects=[];
+}
+
+function createRGBEffect(poly){
+
+ clearRGB();
+
+ const center=polygonCenter(poly);
+ const world=planeToWorld(center.x,center.y);
+
+ const glow=new THREE.PointLight(
+  0x00bbff,3,4
  );
 
- light=new THREE.PointLight(color,3,5);
- light.position.set(0,0,-1);
+ glow.position.copy(world);
+ scene.add(glow);
+ rgbObjects.push(glow);
 
- camera.add(light);
- say('تم تطبيق RGB الافتراضي.');
+ const ring=new THREE.LineLoop(
+  new THREE.BufferGeometry().setFromPoints(
+   poly.map(p=>planeToWorld(p.x,p.y))
+  ),
+  new THREE.LineBasicMaterial({
+   color:0x00bbff
+  })
+ );
 
-};
+ scene.add(ring);
+ rgbObjects.push(ring);
+}
 
-$('removeLight').onclick=()=>{
- if(light)camera.remove(light);
- light=null;
- say('تم حذف الضوء.');
-};
+// =====================================
+// MODELS
+// =====================================
 
-// =================================
-// MODELS - PLACEHOLDERS
-// =================================
+let models=[];
 
-$('ghost').onclick=()=>{
- say('الشبح: الموديل لم تتم إضافته بعد.');
-};
+function placeModel(poly){
 
-$('cloud').onclick=()=>{
- say('الغيوم: الموديل لم تتم إضافته بعد.');
-};
+ const center=polygonCenter(poly);
+ const pos=planeToWorld(center.x,center.y);
 
-$('clock').onclick=()=>{
- say('الساعة: الموديل لم تتم إضافته بعد.');
-};
+ let object;
 
-// =================================
+ if(selectedModel==='GHOST'){
+
+  object=new THREE.Group();
+
+  const body=new THREE.Mesh(
+   new THREE.SphereGeometry(.15,24,20),
+   new THREE.MeshBasicMaterial({
+    color:0xe4f5ff,
+    transparent:true,
+    opacity:.8
+   })
+  );
+
+  body.scale.y=1.2;
+  object.add(body);
+
+  const eyeMat=new THREE.MeshBasicMaterial({color:0x142033});
+
+  for(const x of [-.055,.055]){
+   const eye=new THREE.Mesh(
+    new THREE.SphereGeometry(.018,12,12),
+    eyeMat
+   );
+   eye.position.set(x,.025,.13);
+   object.add(eye);
+  }
+
+ }else if(selectedModel==='CLOUD'){
+
+  object=new THREE.Group();
+
+  for(let i=0;i<5;i++){
+   const cloudPart=new THREE.Mesh(
+    new THREE.SphereGeometry(.12,18,18),
+    new THREE.MeshBasicMaterial({color:0xeaf5ff})
+   );
+
+   cloudPart.position.set(
+    (i-2)*.09,
+    Math.sin(i)*.04,
+    0
+   );
+
+   cloudPart.scale.set(1, .7, .65);
+   object.add(cloudPart);
+  }
+
+ }else{
+
+  object=new THREE.Group();
+
+  const face=new THREE.Mesh(
+   new THREE.CircleGeometry(.19,40),
+   new THREE.MeshBasicMaterial({
+    color:0xdde8ee
+   })
+  );
+
+  object.add(face);
+
+  const handMat=new THREE.LineBasicMaterial({color:0x122b40});
+
+  const hand1=new THREE.Line(
+   new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0,0,.01),
+    new THREE.Vector3(0,.12,.01)
+   ]),
+   handMat
+  );
+
+  const hand2=new THREE.Line(
+   new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0,0,.02),
+    new THREE.Vector3(.09,-.04,.02)
+   ]),
+   handMat
+  );
+
+  object.add(hand1,hand2);
+ }
+
+ object.position.copy(pos);
+ object.quaternion.setFromUnitVectors(
+  new THREE.Vector3(0,0,1),
+  planeNormal
+ );
+
+ scene.add(object);
+ models.push(object);
+}
+
+// =====================================
+// CONTROLLER INPUT
+// =====================================
+
+let leftController=null;
+let rightController=null;
+
+function handleSelectStart(controller,event){
+
+ const hand=event.inputSource?.handedness;
+
+ if(hand==='left'){
+
+  menuVisible=!menuVisible;
+  menuMesh.visible=menuVisible;
+  say(menuVisible?'القائمة مفتوحة':'القائمة مغلقة');
+  return;
+ }
+
+ if(hand!=='right')return;
+
+ // إذا كان الشعاع على القائمة، اختَر الزر
+ if(menuVisible && activateMenuAt(controller)){
+  return;
+ }
+
+ // وإلا ابدأ الرسم
+ startDrawing(controller);
+}
+
+function handleSelectEnd(controller,event){
+
+ const hand=event.inputSource?.handedness;
+
+ if(hand==='right' && drawing){
+  finishDrawing();
+ }
+}
+
+controllers.forEach(controller=>{
+
+ controller.addEventListener('selectstart',e=>{
+  handleSelectStart(controller,e);
+ });
+
+ controller.addEventListener('selectend',e=>{
+  handleSelectEnd(controller,e);
+ });
+
+});
+
+// =====================================
 // ANIMATION
-// =================================
+// =====================================
 
 let previous=0;
 
@@ -705,19 +867,48 @@ function animate(time){
  const dt=Math.min((time-previous)/1000||.016,.05);
  previous=time;
 
- sprites.forEach(s=>{
+ if(renderer.xr.isPresenting && !spatialReady){
+  setupSpatial();
+ }
 
-  s.phase=(s.phase+dt*.16*speed)%1;
+ if(renderer.xr.isPresenting){
 
-  const y=s.maxY-s.phase*(s.maxY-s.minY);
-
-  const x=THREE.MathUtils.clamp(
-   s.x+Math.sin(s.phase*Math.PI*2)*s.drift,
-   s.minX,s.maxX
+  const right=controllers.find(c=>
+   c.userData.handedness==='right'
   );
 
-  s.mesh.position.copy(planeToWorld(x,y));
+  controllers.forEach(c=>{
+   updateCursor(c);
+  });
 
+  // أثناء الضغط: تتبع حركة اليد
+  if(drawing && right){
+   addDrawingPoint(right);
+  }
+ }
+
+ particles.forEach(p=>{
+
+  p.phase+=dt*p.speed;
+
+  p.y-=dt*p.speed*.5;
+
+  if(
+   p.y<p.bounds.minY ||
+   !pointInside(p.x,p.y,p.poly)
+  ){
+
+   const next=randomInside(p.poly,p.bounds);
+   p.x=next.x;
+   p.y=p.bounds.maxY;
+  }
+
+  p.mesh.position.copy(planeToWorld(p.x,p.y));
+
+ });
+
+ models.forEach((m,i)=>{
+  m.position.y+=Math.sin(time*.001+i)*.00015;
  });
 
  renderer.render(scene,camera);
@@ -725,44 +916,43 @@ function animate(time){
 
 renderer.setAnimationLoop(animate);
 
-// =================================
-// ENTER MIXED REALITY
-// =================================
+// =====================================
+// ENTER MR
+// =====================================
 
 $('enter').onclick=async()=>{
 
  try{
 
   if(!navigator.xr){
-   throw new Error('WebXR غير متوفر. افتح الصفحة من متصفح Quest.');
+   throw new Error('WebXR غير متوفر. استخدم Quest Browser.');
   }
 
-  const supported=await navigator.xr.isSessionSupported('immersive-ar');
+  const supported=
+   await navigator.xr.isSessionSupported('immersive-ar');
 
   if(!supported){
-   throw new Error('المتصفح لا يدعم immersive-ar.');
+   throw new Error('immersive-ar غير مدعوم.');
   }
 
-  // أهم تغيير:
-  // لا نرسل requiredFeatures أو domOverlay أو handTracking
+  // نفس طلب الجلسة البسيط الذي نجح معك
   const session=await navigator.xr.requestSession('immersive-ar');
 
   await renderer.xr.setSession(session);
 
-  $('enter').style.display='none';
+  $('setup').style.display='none';
 
-  $('panel').classList.remove('hidden');
-  menuOpen=true;
-
+  spatialReady=false;
+  menuVisible=true;
   menuMesh.visible=true;
-  menu3DVisible=true;
 
-  makeDrawingPlane();
-
-  say('Mixed Reality يعمل! استخدم Trigger اليسار للقائمة.');
+  say('مرحباً بك في MR Creator!');
 
   session.addEventListener('end',()=>{
-   $('enter').style.display='block';
+   $('setup').style.display='flex';
+   spatialReady=false;
+   drawing=false;
+   cursor.visible=false;
    say('انتهت جلسة Mixed Reality.');
   });
 
@@ -775,9 +965,9 @@ $('enter').onclick=async()=>{
 
 };
 
-// =================================
+// =====================================
 // RESIZE
-// =================================
+// =====================================
 
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
