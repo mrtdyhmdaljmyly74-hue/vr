@@ -7,100 +7,93 @@
 <title>MR Creator</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d16;color:white;font-family:Arial,sans-serif;overflow:hidden}
-canvas{position:fixed;inset:0;z-index:0}
+body{margin:0;background:#080d16;color:white;font-family:Arial;overflow:hidden}
+canvas{position:fixed;inset:0}
 #ui{position:fixed;inset:0;z-index:5;pointer-events:none}
 button,input{font:inherit}
-button{cursor:pointer;color:white;background:#202d40;border:1px solid #53677e;border-radius:14px;padding:13px}
-#top{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center}
-#brand{background:#101b2aeb;border:1px solid #40536b;padding:12px 17px;border-radius:15px;font-weight:bold}
-#open{pointer-events:auto;background:#147d69;font-weight:bold}
-#panel{pointer-events:auto;position:absolute;top:80px;right:15px;width:min(370px,calc(100% - 30px));max-height:78vh;overflow:auto;background:#101a2af2;border:1px solid #50647d;border-radius:22px;padding:17px;box-shadow:0 10px 40px #0009}
-#panel h2{margin:0 0 15px;font-size:22px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.tabs button{font-weight:bold}
-.tabs .active{background:#087c6b;border-color:#48d7b5}
-.section{margin-top:17px}
-.section h3{font-size:17px}
-p{color:#c6d2e2;font-size:13px;line-height:1.6}
-label{display:block;margin:12px 0 6px;font-size:14px}
-input[type=file]{width:100%;font-size:13px}
-input[type=range]{width:100%;accent-color:#4ee0b5}
-.value{color:#54e7c1}
-.action{width:100%;margin-top:12px;background:#087c6b;border:0;font-weight:bold}
-.secondary{width:100%;margin-top:8px}
-#status{position:absolute;bottom:14px;left:10px;right:10px;text-align:center;font-size:12px;color:#d9e8f4;text-shadow:0 2px 4px black}
+button{color:white;background:#202e40;border:1px solid #52667e;border-radius:13px;padding:12px;cursor:pointer}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between}
+#brand{background:#101b2aee;padding:12px;border-radius:13px}
+#open{pointer-events:auto;background:#087c6b}
+#panel{pointer-events:auto;position:absolute;right:12px;top:65px;width:min(350px,calc(100% - 24px));max-height:75vh;overflow:auto;background:#101a2af5;border:1px solid #52667e;border-radius:20px;padding:15px}
 #panel.hidden{display:none}
-#enter{position:fixed;z-index:8;bottom:65px;left:50%;transform:translateX(-50%);background:#087c6b;border:0;padding:15px 25px;border-radius:15px}
-#panel button:active,#open:active{filter:brightness(1.3)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tabs button.active{background:#087c6b}
+.section{margin-top:15px}
+h2{font-size:21px}h3{font-size:17px}
+p{font-size:13px;line-height:1.6;color:#cbd5e1}
+label{display:block;margin-top:12px;font-size:13px}
+input[type=range]{width:100%}
+input[type=file]{width:100%;margin-top:8px}
+.wide{width:100%;margin-top:10px}
+.green{background:#087c6b}
+#status{position:absolute;bottom:12px;left:10px;right:10px;text-align:center;font-size:12px;text-shadow:0 2px 4px black}
+#enter{position:fixed;z-index:8;bottom:55px;left:50%;transform:translateX(-50%);background:#087c6b;border:0;padding:14px 20px}
 </style>
 </head>
 <body>
 <div id="ui">
  <div id="top">
   <div id="brand">MR CREATOR</div>
-  <button id="open">☰ القائمة</button>
+  <button id="open">القائمة</button>
  </div>
 
  <div id="panel">
-  <h2>استوديو الواقع المختلط</h2>
+  <h2>Mixed Reality Creator</h2>
   <div class="tabs">
    <button class="active" data-tab="add">ADD</button>
    <button data-tab="light">LIGHT</button>
    <button data-tab="models">MODELS</button>
   </div>
 
-  <div id="add" class="section">
+  <section id="add" class="section">
    <h3>Texture Loop</h3>
-   <p>اختر صورة أو ملصقاً. ستتحرك النسخ من الأعلى إلى الأسفل ثم تعود من الأعلى. لا يوجد سطح مصمت في المنتصف.</p>
+   <p>حدد زاويتين باستخدام Trigger اليمين. اختر صورة، ثم أنشئ مسار العناصر. لا توجد لوحة مصمتة في المنتصف.</p>
    <label>صورة Texture</label>
    <input id="image" type="file" accept="image/*">
-   <label>عدد العناصر: <span class="value" id="countText">8</span></label>
-   <input id="count" type="range" min="1" max="30" value="8">
-   <label>سرعة الحركة: <span class="value" id="speedText">1</span></label>
+   <label>عدد العناصر: <span id="countV">12</span></label>
+   <input id="count" type="range" min="2" max="40" value="12">
+   <label>السرعة: <span id="speedV">1</span></label>
    <input id="speed" type="range" min=".2" max="4" step=".1" value="1">
-   <label>حجم الملصقات: <span class="value" id="sizeText">1</span></label>
-   <input id="size" type="range" min=".3" max="2.5" step=".1" value="1">
-   <button class="action" id="create">إنشاء Texture Loop</button>
-   <button class="secondary" id="clear">حذف الإضافات</button>
-  </div>
+   <label>حجم الصورة: <span id="sizeV">1</span></label>
+   <input id="size" type="range" min=".2" max="2" step=".1" value="1">
+   <button class="wide green" id="create">إنشاء Texture Loop</button>
+   <button class="wide" id="redraw">إعادة تحديد التخطيط</button>
+   <button class="wide" id="clear">مسح العناصر</button>
+  </section>
 
-  <div id="light" class="section" hidden>
-   <h3>RGB Projector</h3>
-   <p>إنشاء وهج لوني افتراضي داخل المشهد.</p>
-   <label>Red: <span id="rv" class="value">12</span></label>
-   <input id="r" type="range" min="0" max="255" value="12">
-   <label>Green: <span id="gv" class="value">3</span></label>
-   <input id="g" type="range" min="0" max="255" value="3">
-   <label>Blue: <span id="bv" class="value">9</span></label>
-   <input id="b" type="range" min="0" max="255" value="9">
-   <button class="action" id="applyLight">تشغيل الإضاءة</button>
-   <button class="secondary" id="removeLight">إزالة الإضاءة</button>
-  </div>
+  <section id="light" class="section" hidden>
+   <h3>RGB Light</h3>
+   <p>وهج افتراضي داخل النظارة فقط.</p>
+   <label>R <span id="rv">12</span></label><input id="r" type="range" min="0" max="255" value="12">
+   <label>G <span id="gv">3</span></label><input id="g" type="range" min="0" max="255" value="3">
+   <label>B <span id="bv">9</span></label><input id="b" type="range" min="0" max="255" value="9">
+   <button class="wide green" id="applyLight">تطبيق RGB</button>
+   <button class="wide" id="removeLight">إزالة الضوء</button>
+  </section>
 
-  <div id="models" class="section" hidden>
-   <h3>Models Library</h3>
-   <p>مكتبة الموديلات الأولية. سنضيف ملفات الموديلات الفعلية في المرحلة القادمة.</p>
-   <button class="secondary" id="ghost">👻 الشبح — تجريبي</button>
-   <button class="secondary" id="cloud">☁️ الغيوم — تجريبي</button>
-   <button class="secondary" id="clock">🕒 الساعة — تجريبي</button>
-  </div>
+  <section id="models" class="section" hidden>
+   <h3>Models</h3>
+   <p>المكتبة قيد التطوير. لم تتم إضافة الموديلات الفعلية بعد.</p>
+   <button class="wide" id="ghost">👻 Ghost</button>
+   <button class="wide" id="cloud">☁ Clouds</button>
+   <button class="wide" id="clock">🕒 Clock</button>
+  </section>
  </div>
- <div id="status">القائمة مفتوحة — اختر ADD لإنشاء أول إضافة.</div>
+ <div id="status">Trigger اليسار للقائمة، وTrigger اليمين لتحديد زاويتي التخطيط.</div>
 </div>
 
 <button id="enter">دخول Mixed Reality</button>
 
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 
 <script type="module">
 import * as THREE from 'three';
+
+const $=id=>document.getElementById(id);
+const say=t=>$('status').textContent=t;
 
 const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -112,31 +105,23 @@ document.body.appendChild(renderer.domElement);
 
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.01,50);
-camera.position.set(0,1.6,0);
-
 const rig=new THREE.Group();
 scene.add(rig);
 rig.add(camera);
+camera.position.set(0,1.6,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,1.4));
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x334455,1.5));
+const left=renderer.xr.getController(0);
+const right=renderer.xr.getController(1);
+rig.add(left,right);
 
-const loop=new THREE.Group();
-camera.add(loop);
-loop.position.set(0,0,-2);
+let menuOpen=true;
+$('open').onclick=()=>toggleMenu();
 
-let texture=null;
-let items=[];
-let speed=1;
-let size=1;
-let light=null;
-let lastTime=0;
-
-const $=id=>document.getElementById(id);
-const status=t=>$('status').textContent=t;
-
-$('open').onclick=()=>{
- $('panel').classList.toggle('hidden');
-};
+function toggleMenu(){
+ menuOpen=!menuOpen;
+ $('panel').classList.toggle('hidden',!menuOpen);
+}
 
 document.querySelectorAll('[data-tab]').forEach(btn=>{
  btn.onclick=()=>{
@@ -146,14 +131,144 @@ document.querySelectorAll('[data-tab]').forEach(btn=>{
  };
 });
 
-$('count').oninput=e=>$('countText').textContent=e.target.value;
-$('speed').oninput=e=>{
- speed=+e.target.value;
- $('speedText').textContent=speed;
-};
-$('size').oninput=e=>{
- size=+e.target.value;
- $('sizeText').textContent=size;
+// Green ray attached to right controller.
+const rayLine=new THREE.Line(
+ new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0,0,0),
+  new THREE.Vector3(0,0,-3)
+ ]),
+ new THREE.LineBasicMaterial({color:0x00ff88})
+);
+right.add(rayLine);
+
+const raycaster=new THREE.Raycaster();
+const origin=new THREE.Vector3();
+const direction=new THREE.Vector3();
+const hit=new THREE.Vector3();
+
+let drawingPlane=null;
+let drawingPoints=[];
+let selectedFrame=null;
+let loopGroup=new THREE.Group();
+scene.add(loopGroup);
+let sprites=[];
+let texture=null;
+let light=null;
+let speed=1;
+let size=1;
+
+function makeDrawingPlane(){
+ const pos=new THREE.Vector3();
+ const quat=new THREE.Quaternion();
+ camera.getWorldPosition(pos);
+ camera.getWorldQuaternion(quat);
+ const normal=new THREE.Vector3(0,0,1).applyQuaternion(quat);
+ const forward=new THREE.Vector3(0,0,-1).applyQuaternion(quat);
+
+ pos.addScaledVector(forward,2);
+
+ drawingPlane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,pos);
+}
+
+function controllerHit(){
+ right.updateMatrixWorld(true);
+ right.getWorldPosition(origin);
+ direction.set(0,0,-1).transformDirection(right.matrixWorld).normalize();
+ raycaster.set(origin,direction);
+ return raycaster.ray.intersectPlane(drawingPlane,hit);
+}
+
+function worldToPlane(point){
+ const normal=drawingPlane.normal;
+ const reference=new THREE.Vector3(0,1,0);
+ if(Math.abs(normal.dot(reference))>.95)reference.set(1,0,0);
+ const xAxis=new THREE.Vector3().crossVectors(reference,normal).normalize();
+ const yAxis=new THREE.Vector3().crossVectors(normal,xAxis).normalize();
+ const origin=drawingPlane.coplanarPoint(new THREE.Vector3());
+ const delta=point.clone().sub(origin);
+ return new THREE.Vector2(delta.dot(xAxis),delta.dot(yAxis));
+}
+
+function planeToWorld(x,y){
+ const normal=drawingPlane.normal;
+ const reference=new THREE.Vector3(0,1,0);
+ if(Math.abs(normal.dot(reference))>.95)reference.set(1,0,0);
+ const xAxis=new THREE.Vector3().crossVectors(reference,normal).normalize();
+ const yAxis=new THREE.Vector3().crossVectors(normal,xAxis).normalize();
+ const origin=drawingPlane.coplanarPoint(new THREE.Vector3());
+ return origin.addScaledVector(xAxis,x).addScaledVector(yAxis,y);
+}
+
+function drawOutline(a,b){
+ if(selectedFrame){
+  scene.remove(selectedFrame);
+  selectedFrame.geometry.dispose();
+  selectedFrame.material.dispose();
+ }
+ const minX=Math.min(a.x,b.x),maxX=Math.max(a.x,b.x);
+ const minY=Math.min(a.y,b.y),maxY=Math.max(a.y,b.y);
+ const corners=[
+  planeToWorld(minX,minY),
+  planeToWorld(maxX,minY),
+  planeToWorld(maxX,maxY),
+  planeToWorld(minX,maxY),
+  planeToWorld(minX,minY)
+ ];
+ selectedFrame=new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(corners),
+  new THREE.LineBasicMaterial({color:0x00ff88})
+ );
+ scene.add(selectedFrame);
+ return {minX,maxX,minY,maxY};
+}
+
+let selectedArea=null;
+
+left.addEventListener('selectstart',()=>{
+ toggleMenu();
+ say(menuOpen?'تم فتح القائمة.':'تم إغلاق القائمة.');
+});
+
+right.addEventListener('selectstart',()=>{
+ if(!renderer.xr.isPresenting)return;
+ if(!drawingPlane)makeDrawingPlane();
+
+ const point=controllerHit();
+ if(!point){
+  say('لم يتم تحديد نقطة. وجّه الشعاع الأخضر إلى منطقة أمامك.');
+  return;
+ }
+
+ drawingPoints.push(worldToPlane(point));
+
+ if(drawingPoints.length===1){
+  say('تم تحديد الزاوية الأولى. اضغط Trigger اليمين لتحديد الزاوية الثانية.');
+  return;
+ }
+
+ const a=drawingPoints[0],b=drawingPoints[1];
+ drawingPoints=[];
+
+ if(Math.abs(a.x-b.x)<.08||Math.abs(a.y-b.y)<.08){
+  say('المساحة صغيرة جداً. أعد المحاولة.');
+  return;
+ }
+
+ selectedArea=drawOutline(a,b);
+ say('تم تحديد التخطيط. اختر صورة ثم اضغط إنشاء Texture Loop.');
+});
+
+$('redraw').onclick=()=>{
+ drawingPoints=[];
+ selectedArea=null;
+ if(selectedFrame){
+  scene.remove(selectedFrame);
+  selectedFrame.geometry.dispose();
+  selectedFrame.material.dispose();
+  selectedFrame=null;
+ }
+ makeDrawingPlane();
+ say('وجّه الشعاع إلى زاوية البداية واضغط Trigger اليمين.');
 };
 
 $('image').onchange=e=>{
@@ -161,65 +276,65 @@ $('image').onchange=e=>{
  if(!file)return;
  const url=URL.createObjectURL(file);
  new THREE.TextureLoader().load(url,t=>{
-  if(texture)texture.dispose();
+  texture?.dispose();
   texture=t;
   texture.colorSpace=THREE.SRGBColorSpace;
-  status('تم تحميل الصورة بنجاح.');
+  say('تم تحميل الصورة.');
  });
 };
 
-function clearItems(){
- items.forEach(item=>{
-  loop.remove(item.mesh);
-  item.mesh.material.dispose();
-  item.mesh.geometry.dispose();
+$('count').oninput=e=>$('countV').textContent=e.target.value;
+$('speed').oninput=e=>{speed=+e.target.value;$('speedV').textContent=speed.toFixed(1)};
+$('size').oninput=e=>{size=+e.target.value;$('sizeV').textContent=size.toFixed(1)};
+
+function clearSprites(){
+ sprites.forEach(s=>{
+  loopGroup.remove(s.mesh);
+  s.mesh.geometry.dispose();
+  s.mesh.material.dispose();
  });
- items=[];
+ sprites=[];
 }
 
-function createLoop(){
- if(!texture){
-  status('اختر صورة أولاً.');
-  return;
- }
- clearItems();
+$('create').onclick=()=>{
+ if(!texture){say('اختر صورة أولاً.');return}
+ if(!selectedArea){say('حدد التخطيط أولاً باستخدام Trigger اليمين.');return}
 
+ clearSprites();
+
+ const {minX,maxX,minY,maxY}=selectedArea;
+ const w=maxX-minX,h=maxY-minY;
  const count=+$('count').value;
+
  for(let i=0;i<count;i++){
-  const material=new THREE.MeshBasicMaterial({
-   map:texture,
-   transparent:true,
-   side:THREE.DoubleSide,
+  const mat=new THREE.MeshBasicMaterial({
+   map:texture,transparent:true,side:THREE.DoubleSide,
    depthWrite:false
   });
-
-  const mesh=new THREE.Mesh(
-   new THREE.PlaneGeometry(.20,.20),
-   material
-  );
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(.18,.18),mat);
 
   const phase=i/count;
-  const x=(Math.random()-.5)*1.2;
+  const x=minX+Math.random()*w;
+  const y=maxY-phase*h;
 
-  mesh.position.set(x,(.5-phase)*1.3,0);
+  mesh.position.copy(planeToWorld(x,y));
   mesh.scale.setScalar(size);
-  loop.add(mesh);
+  scene.add(mesh);
 
-  items.push({
-   mesh,
-   phase,
-   x,
-   sway:(Math.random()-.5)*.15
+  sprites.push({
+   mesh,phase,x,
+   drift:(Math.random()-.5)*Math.min(.15,w*.08),
+   minX,maxX,minY,maxY
   });
  }
- status('Texture Loop يعمل الآن. المنتصف شفاف.');
  $('panel').classList.add('hidden');
-}
+ menuOpen=false;
+ say('Texture Loop يعمل. العناصر تعود من الأسفل إلى الأعلى.');
+};
 
-$('create').onclick=createLoop;
 $('clear').onclick=()=>{
- clearItems();
- status('تم حذف جميع الإضافات.');
+ clearSprites();
+ say('تم مسح العناصر.');
 };
 
 for(const c of ['r','g','b']){
@@ -227,98 +342,72 @@ for(const c of ['r','g','b']){
 }
 
 $('applyLight').onclick=()=>{
- if(light){
-  camera.remove(light);
-  light.dispose?.();
- }
+ if(light)camera.remove(light);
  const color=new THREE.Color(
   +$('r').value/255,
   +$('g').value/255,
   +$('b').value/255
  );
  light=new THREE.PointLight(color,3,5);
- light.position.set(0,0,-1.5);
+ light.position.set(0,0,-1);
  camera.add(light);
- status('تم تشغيل الوهج الافتراضي.');
+ say('تم تشغيل وهج RGB افتراضي.');
 };
 $('removeLight').onclick=()=>{
- if(light){
-  camera.remove(light);
-  light=null;
- }
- status('تم حذف الوهج.');
+ if(light)camera.remove(light);
+ light=null;
+ say('تم حذف الوهج.');
 };
 
-$('ghost').onclick=()=>status('الشبح: نضيف موديل 3D متحرك في المرحلة القادمة.');
-$('cloud').onclick=()=>status('الغيوم: نضيف موديل سحابة متحرك في المرحلة القادمة.');
-$('clock').onclick=()=>status('الساعة: نضيف ساعة ثلاثية الأبعاد قابلة لضبط الوقت لاحقاً.');
+$('ghost').onclick=()=>say('الشبح: سيتم إضافة موديل متحرك لاحقاً.');
+$('cloud').onclick=()=>say('الغيوم: سيتم إضافة موديل ثلاثي الأبعاد لاحقاً.');
+$('clock').onclick=()=>say('الساعة: سيتم إضافة ساعة قابلة لضبط الوقت لاحقاً.');
 
-const controllers=[
- renderer.xr.getController(0),
- renderer.xr.getController(1)
-];
-controllers.forEach(c=>rig.add(c));
-
-const previous=new Map();
-
-function checkY(){
- const session=renderer.xr.getSession();
- if(!session)return;
-
- for(const source of session.inputSources){
-  if(source.handedness!=='left'||!source.gamepad)continue;
-
-  const pressed=source.gamepad.buttons[5]?.pressed||false;
-  const was=previous.get(source)||false;
-
-  if(pressed&&!was){
-   $('panel').classList.toggle('hidden');
-   status('تم تبديل القائمة بزر Y.');
-  }
-  previous.set(source,pressed);
- }
-}
+let previousTime=0;
 
 function animate(time){
- const dt=Math.min((time-lastTime)/1000||.016,.05);
- lastTime=time;
+ const dt=Math.min((time-previousTime)/1000||.016,.05);
+ previousTime=time;
 
- checkY();
-
- items.forEach(item=>{
-  item.phase=(item.phase+dt*.18*speed)%1;
-  item.mesh.position.y=(.5-item.phase)*1.3;
-  item.mesh.position.x=item.x+Math.sin(item.phase*6.28)*item.sway;
+ sprites.forEach(s=>{
+  s.phase=(s.phase+dt*.16*speed)%1;
+  const y=s.maxY-s.phase*(s.maxY-s.minY);
+  const x=THREE.MathUtils.clamp(
+   s.x+Math.sin(s.phase*Math.PI*2)*s.drift,
+   s.minX,s.maxX
+  );
+  s.mesh.position.copy(planeToWorld(x,y));
  });
 
  renderer.render(scene,camera);
 }
-
 renderer.setAnimationLoop(animate);
 
 $('enter').onclick=async()=>{
  try{
   if(!navigator.xr)throw new Error('WebXR غير متوفر.');
-  const supported=await navigator.xr.isSessionSupported('immersive-ar');
-  if(!supported)throw new Error('المتصفح لا يدعم immersive-ar.');
+  if(!await navigator.xr.isSessionSupported('immersive-ar'))
+   throw new Error('immersive-ar غير مدعوم في المتصفح.');
 
   const session=await navigator.xr.requestSession('immersive-ar',{
    requiredFeatures:['local-floor','dom-overlay'],
    optionalFeatures:['hand-tracking'],
-   domOverlay:{root:document.getElementById('ui')}
+   domOverlay:{root:$('ui')}
   });
 
   await renderer.xr.setSession(session);
   $('enter').style.display='none';
   $('panel').classList.remove('hidden');
-  status('Mixed Reality يعمل. استخدم زر Y لفتح القائمة وإغلاقها.');
+  menuOpen=true;
+  makeDrawingPlane();
+  say('بدأ Mixed Reality. Trigger اليسار للقائمة، Trigger اليمين للرسم.');
 
   session.addEventListener('end',()=>{
    $('enter').style.display='block';
-   status('انتهت جلسة Mixed Reality.');
+   say('انتهت جلسة Mixed Reality.');
   });
  }catch(e){
-  status('تعذر التشغيل: '+e.message);
+  say('خطأ: '+e.message);
  }
 };
 
