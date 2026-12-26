@@ -1,394 +1,178 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Granny Online VR - Map &amp; XR Test</title>
-  <style>
-    html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#0d0e12; font-family:Arial,sans-serif; }
-    #info {
-      position:fixed; left:50%; top:14px; transform:translateX(-50%);
-      color:white; background:rgba(0,0,0,.72); padding:10px 14px;
-      border-radius:12px; text-align:center; z-index:5; width:min(90%,560px);
-      line-height:1.45; font-size:14px; pointer-events:none; border:1px solid rgba(255,255,255,.14);
-    }
-    #status { color:#9cff9c; font-weight:bold; }
-    #win {
-      display:none; position:fixed; inset:0; z-index:10; align-items:center;
-      justify-content:center; flex-direction:column; background:rgba(0,35,12,.78);
-      color:#8dff9d; text-align:center; font-size:clamp(38px,9vw,76px);
-      font-weight:900; text-shadow:0 0 22px #20ff55;
-    }
-    #win small { color:white; font-size:18px; margin-top:12px; text-shadow:none; }
-    canvas { display:block; }
-  </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MR Creator — Texture Loop</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:rgba(15,22,32,.94);--line:#334155;--accent:#66e3b4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151d;color:#f4f7fb;font-family:system-ui,Arial}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill,.btn{border:1px solid var(--line);background:rgba(12,18,27,.88);color:#fff;border-radius:14px;padding:10px 14px;font-size:14px}
+#menu{position:absolute;right:12px;top:64px;width:min(330px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;pointer-events:auto;display:none;max-height:78vh;overflow:auto}
+#menu.open{display:block}
+h1{font-size:18px;margin:0 0 10px}h2{font-size:15px;margin:14px 0 8px}
+p{font-size:13px;line-height:1.65;color:#cbd5e1;margin:6px 0}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{cursor:pointer}.actions button,.wide{border:1px solid #3c4b60;background:#202b3a;color:white;border-radius:12px;padding:11px 8px;font-size:14px}
+.actions button.active{border-color:var(--accent);color:var(--accent)}
+.wide{width:100%;margin-top:8px}
+input[type=file]{width:100%;font-size:13px;margin:8px 0}
+input[type=range]{width:100%}
+label{display:block;font-size:13px;color:#dbe5f0;margin-top:10px}
+#status{position:absolute;bottom:14px;left:12px;right:12px;text-align:center;font-size:12px;color:#dbe5f0;text-shadow:0 1px 4px #000}
+#hint{font-size:12px;color:#a9b8ca}
+#preview{position:absolute;inset:0;pointer-events:none;display:none}
+#preview .sticker{position:absolute;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 5px #0008)}
+#preview .frame{position:absolute;border:2px dashed var(--accent);border-radius:12px;left:18%;top:18%;width:64%;height:54%}
+#fileName{font-size:12px;color:var(--accent);overflow-wrap:anywhere}
+.xr-button{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);z-index:5;border:1px solid #668477;background:#17372f;color:#fff;border-radius:14px;padding:12px 18px;font-weight:600}
+@media(min-width:700px){#menu{left:12px;right:auto;top:70px}}
+</style>
 </head>
 <body>
-  <div id="info">
-    <b>Granny Online VR — اختبار الخريطة</b><br>
-    Quest 3S: اضغط <b>Enter VR</b> — عصا اليسار للمشي، عصا اليمين للدوران السلس، الشعاع الأخضر للتفاعل.<br>
-    <span id="status">جاري تحميل map.glb...</span>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div id="top"><div class="pill">MR CREATOR · تجربة أولية</div><button class="btn" id="menuBtn">القائمة · Y</button></div>
+  <div id="menu">
+    <h1>مساحة التصميم</h1>
+    <div class="actions">
+      <button id="addBtn" class="active">ADD</button>
+      <button id="lightBtn">LIGHT</button>
+      <button id="modelsBtn">MODELS</button>
+    </div>
+    <section id="addPanel">
+      <h2>Texture Loop</h2>
+      <p>اختر صورة شفافة (PNG مفضّل). ستتحرك نسخ منها إلى الأسفل، ثم تعود من الأعلى. المنطقة الوسطى تبقى مفتوحة ولا تُملأ بماء أو جسم صلب.</p>
+      <label>اختر صورة الملصق / Texture</label>
+      <input id="textureFile" type="file" accept="image/*">
+      <div id="fileName">لم يتم اختيار صورة بعد</div>
+      <label>عدد الملصقات: <span id="countVal">8</span></label>
+      <input id="count" type="range" min="1" max="24" value="8">
+      <label>سرعة الحركة: <span id="speedVal">1.0</span></label>
+      <input id="speed" type="range" min="0.2" max="3" step="0.1" value="1">
+      <button class="wide" id="placeBtn">إظهار Texture Loop</button>
+      <button class="wide" id="clearBtn">مسح الإضافات</button>
+      <p id="hint">في وضع النظارة: وجّه الشعاع إلى موضعين واضغط Trigger لتحديد زاويتَي منطقة الرسم. هذه النسخة الأولية تستخدم منطقة افتراضية عند عدم توفر تحديد السطح.</p>
+    </section>
+    <section id="lightPanel" hidden>
+      <h2>Light · RGB افتراضي</h2>
+      <p>هذه إضاءة رقمية مرئية داخل النظارة، ولا تغيّر مصابيح الغرفة الحقيقية.</p>
+      <label>R <span id="rVal">12</span></label><input id="r" type="range" min="0" max="255" value="12">
+      <label>G <span id="gVal">3</span></label><input id="g" type="range" min="0" max="255" value="3">
+      <label>B <span id="bVal">9</span></label><input id="b" type="range" min="0" max="255" value="9">
+      <button class="wide" id="lightApply">تطبيق لون تجريبي</button>
+    </section>
+    <section id="modelsPanel" hidden>
+      <h2>Models</h2>
+      <p>قسم الموديلات سيستقبل ملفات الشبح والساعة والغيوم في المرحلة التالية. هذه النسخة لا تحتوي بعد على موديلات نهائية.</p>
+    </section>
   </div>
-  <div id="win">YOU WIN!<small>تم فتح الباب.</small></div>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { VRButton } from 'three/addons/webxr/VRButton.js';
-    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
-
-    const PLAYER_HEIGHT = 1.65;
-    const MOVE_SPEED = 2.4;
-    const SMOOTH_TURN_SPEED = 1.85;
-    const COLLISION_RADIUS = 0.42;
-
-    const statusEl = document.getElementById('status');
-    const winPanel = document.getElementById('win');
-    const setStatus = (s) => { statusEl.textContent = s; };
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x101216);
-    scene.fog = new THREE.FogExp2(0x101216, 0.03);
-
-    const playerRig = new THREE.Group();
-    scene.add(playerRig);
-
-    const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 180);
-    camera.position.set(0, PLAYER_HEIGHT, 0);
-    playerRig.add(camera);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setSize(innerWidth, innerHeight);
-    renderer.xr.enabled = true;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    document.body.appendChild(renderer.domElement);
-    document.body.appendChild(VRButton.createButton(renderer));
-
-    scene.add(new THREE.HemisphereLight(0xdbe4f0, 0x3b3532, 1.35));
-    const sun = new THREE.DirectionalLight(0xfff4e2, 1.45);
-    sun.position.set(6, 14, 8);
-    sun.castShadow = true;
-    scene.add(sun);
-
-    const rigLight = new THREE.PointLight(0xffe9cf, 0.75, 9, 1.5);
-    rigLight.position.set(0, 1.4, 0);
-    playerRig.add(rigLight);
-
-    // تحكم تجريبي للكمبيوتر (WASD + الماوس)
-    const pcControls = new PointerLockControls(camera, renderer.domElement);
-    renderer.domElement.addEventListener('click', () => {
-      if (!renderer.xr.isPresenting) pcControls.lock();
-    });
-    const keys = {};
-    addEventListener('keydown', (e) => { keys[e.code] = true; });
-    addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-    // --- إزالة Granny وأي كائنات غير مرغوبة من المشهد دون المساس بالمنزل ---
-    const GRANNY_REMOVE_PATTERNS = [
-      'granny', ' granny', 'granny_', 'enemy', 'monster', 'ai_',
-      'rig_granny', 'armature_granny', 'player_cam', 'fpscontroller'
-    ];
-    const HOUSE_PROTECT_PATTERNS = [
-      'house', 'wall', 'floor', 'ceiling', 'roof', 'door', 'stair', 'stairs',
-      'step', 'bed', 'table', 'chair', 'cabinet', 'drawer', 'lamp', 'light',
-      'window', 'frame', 'shelf', 'sofa', 'couch', 'kitchen', 'bath'
-    ];
-
-    function isGrannyObject(obj) {
-      const name = (obj.name || '').toLowerCase();
-      if (!name) return false;
-      if (HOUSE_PROTECT_PATTERNS.some((p) => name.includes(p))) return false;
-      return GRANNY_REMOVE_PATTERNS.some((p) => name.includes(p));
-    }
-
-    function stripGrannyFromScene(root) {
-      const targets = [];
-      root.traverse((child) => {
-        if (child !== root && isGrannyObject(child)) {
-          targets.push(child);
-        }
-      });
-      targets.forEach((obj) => {
-        if (obj.parent) obj.parent.remove(obj);
-      });
-      console.log(`Removed ${targets.length} Granny/AI nodes from map.`);
-    }
-
-    // --- مراجع التفاعل (مفتاح + باب) ---
-    const collidableMeshes = [];
-    const interactableKeys = [];
-    const interactableDoors = [];
-    let heldKey = null;
-    let doorOpening = null;
-    let doorTargetAngle = 0;
-    let win = false;
-
-    function registerInteractables(root) {
-      root.traverse((child) => {
-        const n = (child.name || '').toLowerCase();
-        if (n.includes('key') && !n.includes('keyboard')) {
-          interactableKeys.push(child);
-        } else if (n.includes('door') && !n.includes('frame')) {
-          interactableDoors.push(child);
-        }
-      });
-    }
-
-    // تحميل الخريطة الأصلية من نفس المجلد
-    const loader = new GLTFLoader();
-    loader.load(
-      './map.glb',
-      (gltf) => {
-        const model = gltf.scene;
-        stripGrannyFromScene(model);
-
-        model.traverse((child) => {
-          if (child.isMesh) {
-            child.receiveShadow = true;
-            if (child.material) {
-              child.material.side = THREE.DoubleSide;
-            }
-            collidableMeshes.push(child);
-          }
-        });
-
-        registerInteractables(model);
-        scene.add(model);
-
-        // وضع اللاعب داخل المنزل فوق أقرب أرضية
-        const box = new THREE.Box3().setFromObject(model);
-        const center = new THREE.Vector3();
-        box.getCenter(center);
-        playerRig.position.set(center.x, box.min.y, center.z);
-        snapToFloor(playerRig.position.x, box.max.y, playerRig.position.z);
-
-        setStatus('تم تحميل الخريطة وحذف Granny. جاهز للتجول.');
-      },
-      (xhr) => {
-        if (xhr.total > 0) {
-          setStatus(`جاري تحميل map.glb... ${Math.round((xhr.loaded / xhr.total) * 100)}%`);
-        }
-      },
-      (err) => {
-        console.error(err);
-        setStatus('تعذر تحميل map.glb — تأكد من وضعه بجانب index.html');
-      }
-    );
-
-    // --- وحدات تحكم WebXR والشعاع الأخضر ---
-    const controller0 = renderer.xr.getController(0);
-    const controller1 = renderer.xr.getController(1);
-    scene.add(controller0, controller1);
-
-    const rayGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(0, 0, -10)
-    ]);
-    const rayMat = new THREE.LineBasicMaterial({ color: 0x22ff55 });
-    const greenRay = new THREE.Line(rayGeo, rayMat);
-    controller1.add(greenRay);
-
-    const hitDot = new THREE.Mesh(
-      new THREE.SphereGeometry(0.045, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0x39ff66 })
-    );
-    scene.add(hitDot);
-
-    function getRightController() {
-      const session = renderer.xr.getSession();
-      if (!session) return controller1;
-      const idx = Array.from(session.inputSources).findIndex((s) => s.handedness === 'right');
-      return idx >= 0 ? renderer.xr.getController(idx) : controller1;
-    }
-
-    const raycaster = new THREE.Raycaster();
-    const tempMatrix = new THREE.Matrix4();
-
-    function getInteractionHits(ctrl) {
-      tempMatrix.identity().extractRotation(ctrl.matrixWorld);
-      raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
-      raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix).normalize();
-      const targets = heldKey ? interactableDoors : interactableKeys;
-      if (!targets.length) return [];
-      return raycaster.intersectObjects(targets, true);
-    }
-
-    function findRootInList(obj, list) {
-      let cur = obj;
-      while (cur) {
-        if (list.includes(cur)) return cur;
-        cur = cur.parent;
-      }
-      return null;
-    }
-
-    function onTriggerSelect(ctrl) {
-      if (win) return;
-      const hits = getInteractionHits(ctrl);
-      if (!hits.length) return;
-
-      if (!heldKey) {
-        const keyObj = findRootInList(hits[0].object, interactableKeys);
-        if (keyObj) {
-          heldKey = keyObj;
-          keyObj.removeFromParent();
-          ctrl.add(keyObj);
-          keyObj.position.set(0, -0.07, -0.2);
-          keyObj.rotation.set(0.35, 0, 0);
-          setStatus('تم التقاط المفتاح! وجّه الشعاع نحو الباب واضغط Trigger.');
-        }
-      } else {
-        const doorObj = findRootInList(hits[0].object, interactableDoors);
-        if (doorObj) {
-          doorOpening = doorObj;
-          doorTargetAngle = doorObj.rotation.y - Math.PI / 2;
-          heldKey.visible = false;
-          heldKey = null;
-          setStatus('تم استخدام المفتاح وفتح الباب!');
-          setTimeout(() => {
-            win = true;
-            winPanel.style.display = 'flex';
-          }, 1200);
-        }
-      }
-    }
-
-    controller0.addEventListener('select', () => onTriggerSelect(controller0));
-    controller1.addEventListener('select', () => onTriggerSelect(controller1));
-
-    // --- التصادم والأرضية ---
-    const downDir = new THREE.Vector3(0, -1, 0);
-
-    function snapToFloor(x, fromY, z) {
-      if (!collidableMeshes.length) return;
-      raycaster.set(new THREE.Vector3(x, fromY + 1.5, z), downDir);
-      raycaster.near = 0.05;
-      raycaster.far = 12;
-      const hits = raycaster.intersectObjects(collidableMeshes, false);
-      if (hits.length) {
-        playerRig.position.y = hits[0].point.y;
-      }
-    }
-
-    function canMoveHorizontal(origin, dir, step) {
-      if (!collidableMeshes.length) return true;
-      const p = origin.clone();
-      p.y += 1.0;
-      raycaster.set(p, dir.clone().normalize());
-      raycaster.near = 0.05;
-      raycaster.far = step + COLLISION_RADIUS;
-      const hits = raycaster.intersectObjects(collidableMeshes, false);
-      return hits.length === 0;
-    }
-
-    function movePlayer(moveVec, dt) {
-      if (moveVec.lengthSq() < 1e-5) return;
-      moveVec.normalize();
-      const step = MOVE_SPEED * dt;
-
-      const tryX = new THREE.Vector3(moveVec.x, 0, 0);
-      const tryZ = new THREE.Vector3(0, 0, moveVec.z);
-
-      if (Math.abs(tryX.x) > 1e-4 && canMoveHorizontal(playerRig.position, tryX, step)) {
-        playerRig.position.x += tryX.x * step;
-      }
-      if (Math.abs(tryZ.z) > 1e-4 && canMoveHorizontal(playerRig.position, tryZ, step)) {
-        playerRig.position.z += tryZ.z * step;
-      }
-      snapToFloor(playerRig.position.x, playerRig.position.y + 0.65, playerRig.position.z);
-    }
-
-    // --- الحلقة الرئيسية ---
-    const clock = new THREE.Clock();
-    renderer.setAnimationLoop(() => {
-      const dt = Math.min(clock.getDelta(), 0.05);
-
-      if (doorOpening) {
-        doorOpening.rotation.y += (doorTargetAngle - doorOpening.rotation.y) * Math.min(1, dt * 3.2);
-      }
-
-      const rightCtrl = getRightController();
-      if (greenRay.parent !== rightCtrl) {
-        greenRay.removeFromParent();
-        rightCtrl.add(greenRay);
-      }
-
-      const hits = getInteractionHits(rightCtrl);
-      const endPoint = hits.length
-        ? hits[0].point
-        : new THREE.Vector3(0, 0, -10).applyMatrix4(rightCtrl.matrixWorld);
-      hitDot.position.copy(endPoint);
-      hitDot.visible = renderer.xr.isPresenting && hits.length > 0;
-
-      const session = renderer.xr.getSession();
-      if (session && renderer.xr.isPresenting) {
-        let lx = 0, ly = 0, rx = 0;
-        for (const src of session.inputSources) {
-          if (!src.gamepad) continue;
-          const ax = src.gamepad.axes;
-          const x = ax.length >= 4 ? ax[2] : (ax[0] || 0);
-          const y = ax.length >= 4 ? ax[3] : (ax[1] || 0);
-          if (src.handedness === 'left') { lx = x; ly = y; }
-          if (src.handedness === 'right') { rx = x; }
-        }
-
-        // دوران سلس باليد اليمنى
-        if (Math.abs(rx) > 0.15) {
-          playerRig.rotation.y -= rx * SMOOTH_TURN_SPEED * dt;
-        }
-
-        // مشي باليد اليسرى مع تصحيح اليمين واليسار
-        if (Math.abs(lx) > 0.12 || Math.abs(ly) > 0.12) {
-          const xrCam = renderer.xr.getCamera(camera);
-          const forward = new THREE.Vector3();
-          xrCam.getWorldDirection(forward);
-          forward.y = 0;
-          forward.normalize();
-          const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-
-          const moveVec = new THREE.Vector3()
-            .addScaledVector(forward, -ly)
-            .addScaledVector(right, lx);
-          movePlayer(moveVec, dt);
-        }
-      } else if (pcControls.isLocked) {
-        const forward = new THREE.Vector3();
-        camera.getWorldDirection(forward);
-        forward.y = 0;
-        forward.normalize();
-        const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-        const moveVec = new THREE.Vector3();
-        if (keys['KeyW'] || keys['ArrowUp']) moveVec.add(forward);
-        if (keys['KeyS'] || keys['ArrowDown']) moveVec.sub(forward);
-        if (keys['KeyD'] || keys['ArrowRight']) moveVec.add(right);
-        if (keys['KeyA'] || keys['ArrowLeft']) moveVec.sub(right);
-        movePlayer(moveVec, dt);
-      }
-
-      renderer.render(scene, camera);
-    });
-
-    addEventListener('resize', () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    });
-
-    renderer.xr.addEventListener('sessionstart', () => setStatus('VR نشط — استخدم الشعاع الأخضر و Trigger.'));
-    renderer.xr.addEventListener('sessionend', () => setStatus('انتهى وضع VR.'));
-  </script>
-</body>
-</html>
+  <div id="status">افتح الرابط في Meta Quest Browser. اضغط Y لفتح القائمة أو استخدم الزر أعلى الشاشة.</div>
+</div>
+<button class="xr-button" id="enterXR">تشغيل Mixed Reality</button>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.querySelector('#view');
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.xr.enabled=true;renderer.setClearColor(0x000000,0);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.01,50);
+camera.position.set(0,1.6,2.2);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,1.5));
+const rig=new THREE.Group();scene.add(rig);rig.add(camera);
+const loopGroup=new THREE.Group();rig.add(loopGroup);
+let currentTexture=null, sprites=[], areaW=1.5, areaH=1.2, speed=1, count=8;
+let previewLoop=false;
+const status=document.querySelector('#status');
+function say(t){status.textContent=t}
+function setMenu(v){document.querySelector('#menu').classList.toggle('open',v)}
+document.querySelector('#menuBtn').onclick=()=>setMenu(!document.querySelector('#menu').classList.contains('open'));
+document.querySelector('#addBtn').onclick=()=>showTab('add');
+document.querySelector('#lightBtn').onclick=()=>showTab('light');
+document.querySelector('#modelsBtn').onclick=()=>showTab('models');
+function showTab(t){
+ for(const id of ['add','light','models']) document.querySelector('#'+id+'Panel').hidden=id!==t;
+ for(const id of ['add','light','models']) document.querySelector('#'+id+'Btn').classList.toggle('active',id===t);
+}
+document.querySelector('#count').oninput=e=>{count=+e.target.value;document.querySelector('#countVal').textContent=count};
+document.querySelector('#speed').oninput=e=>{speed=+e.target.value;document.querySelector('#speedVal').textContent=speed.toFixed(1)};
+for(const c of ['r','g','b']) document.querySelector('#'+c).oninput=e=>document.querySelector('#'+c+'Val').textContent=e.target.value;
+document.querySelector('#lightApply').onclick=()=>{
+ const r=+document.querySelector('#r').value,g=+document.querySelector('#g').value,b=+document.querySelector('#b').value;
+ const color=new THREE.Color(r/255,g/255,b/255);
+ const glow=new THREE.PointLight(color,2,4);glow.position.set(0,1.4,-1);rig.add(glow);
+ say('تم إنشاء وهج RGB افتراضي. لا يغيّر إضاءة الغرفة الحقيقية.');
+};
+document.querySelector('#textureFile').onchange=e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ const url=URL.createObjectURL(f);
+ new THREE.TextureLoader().load(url,tex=>{
+   if(currentTexture)currentTexture.dispose();
+   currentTexture=tex;currentTexture.colorSpace=THREE.SRGBColorSpace;
+   document.querySelector('#fileName').textContent=f.name;
+   say('تم تحميل الصورة. اضغط إظهار Texture Loop.');
+ });
+};
+function clearLoop(){for(const s of sprites){loopGroup.remove(s.mesh);s.mesh.material.map?.dispose();s.mesh.material.dispose()}sprites=[]}
+function buildLoop(){
+ if(!currentTexture){say('اختر صورة أولاً.');return}
+ clearLoop();speed=+document.querySelector('#speed').value;count=+document.querySelector('#count').value;
+ // Vertical transparent plane area in front of the user; no solid fill in the middle.
+ for(let i=0;i<count;i++){
+   const mat=new THREE.MeshBasicMaterial({map:currentTexture,transparent:true,side:THREE.DoubleSide,depthWrite:false});
+   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(.18,.18),mat);
+   const x=(Math.random()-.5)*areaW;
+   const y=(Math.random()-.5)*areaH;
+   mesh.position.set(x,y,-1.65);
+   mesh.rotation.z=(Math.random()-.5)*.25;
+   loopGroup.add(mesh);
+   sprites.push({mesh,phase:Math.random(),x,drift:(Math.random()-.5)*.12,scale:.7+Math.random()*.65});
+   mesh.scale.setScalar(sprites[sprites.length-1].scale);
+ }
+ previewLoop=true;setMenu(false);say('Texture Loop يعمل: الملصقات تنزل ثم تعود من الأعلى، والوسط شفاف.');
+}
+document.querySelector('#placeBtn').onclick=buildLoop;
+document.querySelector('#clearBtn').onclick=()=>{clearLoop();say('تم مسح الإضافات.')};
+// Quest controller ray and two-trigger area placement scaffold.
+let controllers=[];
+for(let i=0;i<2;i++){
+ const c=renderer.xr.getController(i);rig.add(c);controllers.push(c);
+ c.addEventListener('selectstart',()=>{
+   if(!renderer.xr.isPresenting)return;
+   const p=new THREE.Vector3();c.getWorldPosition(p);
+   say('تم تسجيل نقطة تحديد. في النسخة التالية سنوصل نقطتي الرسم بمساحة Loop.');
+ });
+}
+function animate(){
+ const dt=Math.min(renderer.getDelta?.()||.016,.05);
+ for(const s of sprites){
+   s.phase=(s.phase+dt*.16*speed)%1;
+   s.mesh.position.y=(.5-s.phase)*areaH;
+   s.mesh.position.x=s.x+Math.sin(s.phase*6.283)*s.drift;
+ }
+ renderer.render(scene,camera);
+}
+renderer.setAnimationLoop(animate);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='y')setMenu(!document.querySelector('#menu').classList.contains('open'))});
+document.querySelector('#enterXR').onclick=async()=>{
+ if(!navigator.xr){say('WebXR غير متاح في هذا المتصفح. افتح الرابط في Meta Quest Browser.');return}
+ try{
+  const ok=await navigator.xr.isSessionSupported('immersive-ar');
+  if(!ok){say('هذا المتصفح لا يعلن دعم immersive-ar. يمكن تجربة العرض العادي، لكن passthrough غير متاح هنا.');return}
+  const session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local-floor'],optionalFeatures:['hand-tracking','dom-overlay'],domOverlay:{root:document.querySelector('#hud')}});
+  await renderer.xr.setSession(session);
+  document.querySelector('#enterXR').style.display='none';
+  say('Mixed Reality بدأ. إذا ظهرت الغرفة خلف العناصر، ارفع صورة PNG من ADD.');
+  session.addEventListener('end',()=>{document.querySelector('#enterXR').style.display='block';say('انتهت جلسة Mixed Reality.')});
+ }catch(err){say('تعذر بدء Mixed Reality: '+err.message)}
+};
+</script>
+</body></html>
