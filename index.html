@@ -4,48 +4,144 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MR Creator 3.1</title>
+<title>MR Room V3.2 Build 36</title>
 
-<!-- إصلاح تحميل مكتبات Three.js -->
 <script type="importmap">
 {
- "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
- }
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
 }
 </script>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;overflow:hidden;background:#050812;
- font-family:Arial,sans-serif
+ margin:0;
+ overflow:hidden;
+ background:#030713;
+ font-family:Arial,sans-serif;
+ color:white;
 }
-#start{
- position:fixed;inset:0;z-index:10;
- background:linear-gradient(145deg,#050b18,#101b35,#160d30);
- color:white;display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- gap:15px;text-align:center;padding:25px
+#intro{
+ position:fixed;
+ inset:0;
+ z-index:100;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ text-align:center;
+ background:
+ radial-gradient(ellipse at center,#173c68 0%,#10152f 38%,#030713 78%);
+ overflow:hidden;
 }
-#start h1{font-size:34px;color:#42eaff;margin:0}
-#start p{color:#b8c9dc;line-height:1.8}
-#start button{
- border:2px solid #57eaff;border-radius:16px;
- padding:17px 34px;background:linear-gradient(120deg,#00bfff,#704cff);
- color:white;font-size:19px;font-weight:bold;
- cursor:pointer
+#intro:before,#intro:after{
+ content:"";
+ position:absolute;
+ width:340px;
+ height:340px;
+ border:1px solid #31dfff55;
+ border-radius:50%;
+ animation:orbit 7s linear infinite;
 }
-#start button:disabled{opacity:.5}
+#intro:after{
+ width:480px;
+ height:480px;
+ border-color:#a25cff33;
+ animation-direction:reverse;
+}
+@keyframes orbit{
+ from{transform:rotate(0deg) scale(.8)}
+ to{transform:rotate(360deg) scale(1.15)}
+}
+#introContent{
+ position:relative;
+ z-index:2;
+ display:flex;
+ align-items:center;
+ flex-direction:column;
+ gap:14px;
+}
+#logo{
+ font-size:clamp(38px,9vw,76px);
+ font-weight:900;
+ letter-spacing:5px;
+ color:#fff;
+ text-shadow:0 0 15px #00dfff,0 0 45px #008cff;
+ animation:logoIn 1.5s ease both;
+}
+@keyframes logoIn{
+ from{opacity:0;transform:scale(.65);filter:blur(12px)}
+ to{opacity:1;transform:scale(1);filter:blur(0)}
+}
+#introLine{
+ width:180px;
+ height:3px;
+ background:linear-gradient(90deg,transparent,#31eaff,transparent);
+ box-shadow:0 0 15px #00dfff;
+ animation:lineIn 1.5s ease both;
+}
+@keyframes lineIn{
+ from{width:0;opacity:0}
+ to{width:180px;opacity:1}
+}
+#roomTitle{
+ font-size:clamp(30px,7vw,52px);
+ font-weight:bold;
+ color:#55eaff;
+ text-shadow:0 0 22px #00bfff;
+ opacity:0;
+ transform:translateY(20px);
+ transition:all .8s ease;
+}
+#version{
+ color:#c4d9ff;
+ font-size:16px;
+ letter-spacing:4px;
+ opacity:0;
+ transition:opacity .8s ease;
+}
+#enter{
+ display:none;
+ border:2px solid #55eaff;
+ border-radius:15px;
+ padding:17px 35px;
+ margin-top:18px;
+ background:linear-gradient(110deg,#007da9,#5941bd);
+ color:white;
+ font-size:18px;
+ font-weight:bold;
+ letter-spacing:1px;
+ box-shadow:0 0 25px #00bfff66;
+ cursor:pointer;
+ animation:buttonIn .8s ease both;
+}
+@keyframes buttonIn{
+ from{opacity:0;transform:translateY(18px) scale(.9)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+#enter:disabled{opacity:.5}
+#message{
+ max-width:90%;
+ min-height:30px;
+ margin-top:12px;
+ font-size:13px;
+ color:#ffb8c5;
+ line-height:1.6;
+}
 #status{
- position:fixed;top:10px;left:10px;color:white;
- z-index:5;background:#101a2ccc;
- padding:8px 12px;border-radius:10px;font-size:12px
-}
-#error{
- color:#ff9aaa;max-width:90%;font-size:13px;
- line-height:1.6
+ position:fixed;
+ z-index:5;
+ top:12px;
+ left:12px;
+ padding:9px 13px;
+ border:1px solid #39dcff66;
+ border-radius:10px;
+ color:white;
+ background:#071326cc;
+ font-size:12px;
 }
 #upload{display:none}
 </style>
@@ -53,18 +149,18 @@ body{
 
 <body>
 
-<div id="start">
- <h1>MR CREATOR 3.1</h1>
- <p>
- MIXED REALITY STUDIO<br>
- Meta Quest 3S<br>
- اضغط الزر لبدء التجربة
- </p>
- <button id="startBtn">START MIXED REALITY</button>
- <div id="error"></div>
+<div id="intro">
+ <div id="introContent">
+  <div id="logo">MR ROOM</div>
+  <div id="introLine"></div>
+  <div id="roomTitle">MR Room</div>
+  <div id="version">V3.2 · BUILD 36</div>
+  <button id="enter">ENTER MIXED REALITY</button>
+  <div id="message"></div>
+ </div>
 </div>
 
-<div id="status">MR CREATOR 3.1</div>
+<div id="status">MR ROOM V3.2 BUILD 36</div>
 <input id="upload" type="file" accept=".glb,model/gltf-binary">
 
 <script type="module">
@@ -72,17 +168,82 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 
-/* =================================
-   1. إنشاء المشهد
-================================= */
+/* ===================================
+   INTRO SEQUENCE
+=================================== */
 
-const scene = new THREE.Scene();
+const roomTitle=document.getElementById('roomTitle');
+const version=document.getElementById('version');
+const enterButton=document.getElementById('enter');
+const message=document.getElementById('message');
 
-const camera = new THREE.PerspectiveCamera(
- 70,innerWidth/innerHeight,0.01,100
+let introAudio=null;
+
+function playSound(freq=650,duration=.25){
+ try{
+  if(!introAudio){
+   introAudio=new AudioContext();
+  }
+
+  if(introAudio.state==='suspended'){
+   introAudio.resume();
+  }
+
+  const osc=introAudio.createOscillator();
+  const gain=introAudio.createGain();
+
+  osc.type='sine';
+  osc.frequency.setValueAtTime(freq,introAudio.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(
+   freq*1.5,introAudio.currentTime+duration
+  );
+
+  gain.gain.setValueAtTime(.07,introAudio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+   .001,introAudio.currentTime+duration
+  );
+
+  osc.connect(gain);
+  gain.connect(introAudio.destination);
+
+  osc.start();
+  osc.stop(introAudio.currentTime+duration);
+ }catch(e){}
+}
+
+// المتصفحات تمنع الصوت التلقائي أحياناً.
+// نحاول تشغيل الصوت بعد أول تفاعل للمستخدم.
+document.addEventListener('pointerdown',()=>{
+ playSound(430,.35);
+},{once:true});
+
+setTimeout(()=>{
+ roomTitle.style.opacity='1';
+ roomTitle.style.transform='translateY(0)';
+ playSound(520,.3);
+},1300);
+
+setTimeout(()=>{
+ version.style.opacity='1';
+ playSound(740,.25);
+},2200);
+
+setTimeout(()=>{
+ enterButton.style.display='block';
+},3000);
+
+
+/* ===================================
+   THREE.JS SCENE
+=================================== */
+
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+ 70,innerWidth/innerHeight,.01,100
 );
 
-const renderer = new THREE.WebGLRenderer({
+const renderer=new THREE.WebGLRenderer({
  antialias:true,
  alpha:true,
  powerPreference:'high-performance'
@@ -94,83 +255,39 @@ renderer.xr.enabled=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1;
-renderer.setClearColor(0x000000,0);
 
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x536078,1.4));
+scene.add(new THREE.HemisphereLight(0xffffff,0x536078,1.5));
 
-const mainLight=new THREE.DirectionalLight(0xffffff,1);
-mainLight.position.set(1,3,2);
-scene.add(mainLight);
+const light=new THREE.DirectionalLight(0xffffff,1);
+light.position.set(1,3,2);
+scene.add(light);
 
 const clock=new THREE.Clock();
 const raycaster=new THREE.Raycaster();
 
-let xrSession=null;
-let hitSources={};
-let hitPoints={};
+let controllers=[];
+let controllerLines=[];
 let menuDragging=false;
 let activeMode='HOME';
-let menuButtons=[];
-let menuMessage='WELCOME TO MR CREATOR';
-
 let selectedModel=null;
-let rightHoldingModel=false;
+let holdingModel=false;
+
+let hitSource=null;
+let hitPoints={};
+
+let rgbColor=0x00eaff;
 let drawing=false;
 let currentStroke=null;
 let strokes=[];
-let rgbColor=0x00eaff;
-let rgbType='LINE';
 
-let adding=false;
-let addStarted=false;
-let addPoints=[];
-let addPreview=null;
-let addType='STARS';
+let models=[];
 
 
-/* =================================
-   2. الصوت
-================================= */
-
-let audioContext=null;
-
-function sound(freq=650,duration=0.09){
- try{
-  if(!audioContext){
-   audioContext=new (
-    window.AudioContext||window.webkitAudioContext
-   )();
-  }
-
-  if(audioContext.state==='suspended'){
-   audioContext.resume();
-  }
-
-  const osc=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-
-  osc.type='sine';
-  osc.frequency.value=freq;
-
-  gain.gain.setValueAtTime(0.06,audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-   0.001,audioContext.currentTime+duration
-  );
-
-  osc.connect(gain);
-  gain.connect(audioContext.destination);
-
-  osc.start();
-  osc.stop(audioContext.currentTime+duration);
- }catch(e){}
-}
-
-
-/* =================================
-   3. القائمة ثلاثية الأبعاد
-================================= */
+/* ===================================
+   MENU
+=================================== */
 
 const menuCanvas=document.createElement('canvas');
 menuCanvas.width=1024;
@@ -178,10 +295,9 @@ menuCanvas.height=1024;
 
 const ctx=menuCanvas.getContext('2d');
 const menuTexture=new THREE.CanvasTexture(menuCanvas);
-menuTexture.colorSpace=THREE.SRGBColorSpace;
 
 const menu=new THREE.Mesh(
- new THREE.PlaneGeometry(0.68,0.68),
+ new THREE.PlaneGeometry(.68,.68),
  new THREE.MeshBasicMaterial({
   map:menuTexture,
   transparent:true,
@@ -193,31 +309,32 @@ const menu=new THREE.Mesh(
 menu.position.set(0,1.35,-1.2);
 scene.add(menu);
 
+let buttons=[];
+
 function drawMenu(){
  ctx.clearRect(0,0,1024,1024);
 
  const bg=ctx.createLinearGradient(0,0,1024,1024);
  bg.addColorStop(0,'rgba(4,15,38,.98)');
- bg.addColorStop(.5,'rgba(12,25,54,.98)');
- bg.addColorStop(1,'rgba(29,9,54,.98)');
+ bg.addColorStop(1,'rgba(25,8,53,.98)');
 
  ctx.fillStyle=bg;
  ctx.beginPath();
- ctx.roundRect(15,15,994,994,55);
+ ctx.roundRect(12,12,1000,1000,50);
  ctx.fill();
 
- ctx.strokeStyle='#37eaff';
+ ctx.strokeStyle='#38eaff';
  ctx.lineWidth=5;
  ctx.stroke();
 
+ ctx.fillStyle='white';
  ctx.textAlign='center';
- ctx.fillStyle='#ffffff';
  ctx.font='bold 65px Arial';
- ctx.fillText('MR CREATOR',512,105);
+ ctx.fillText('MR ROOM',512,100);
 
- ctx.fillStyle='#50eaff';
+ ctx.fillStyle='#52eaff';
  ctx.font='25px Arial';
- ctx.fillText('MIXED REALITY STUDIO 3.1',512,150);
+ ctx.fillText('V3.2 - BUILD 36',512,150);
 
  const pages={
   HOME:[
@@ -226,21 +343,20 @@ function drawMenu(){
    ['MODELS','MODELS'],
    ['MY EFFECTS','EFFECTS']
   ],
+  RGB:[
+   ['NEON LINE','LINE'],
+   ['GLOW LINE','GLOW'],
+   ['BLUE','BLUE'],
+   ['PURPLE','PURPLE'],
+   ['PINK','PINK'],
+   ['DONE','DONE'],
+   ['BACK','HOME']
+  ],
   ADD:[
    ['STARS','STARS'],
    ['RAIN','RAIN'],
    ['NEON','NEON'],
    ['GRID','GRID'],
-   ['ENERGY','ENERGY'],
-   ['BACK','HOME']
-  ],
-  RGB:[
-   ['NEON LINE','LINE'],
-   ['GLOW LINE','GLOW'],
-   ['PULSE','PULSE'],
-   ['BLUE','BLUE'],
-   ['PURPLE','PURPLE'],
-   ['PINK','PINK'],
    ['DONE','DONE'],
    ['BACK','HOME']
   ],
@@ -264,60 +380,52 @@ function drawMenu(){
  };
 
  const items=pages[activeMode]||pages.HOME;
- menuButtons=[];
+ buttons=[];
 
- const w=430,h=135,gapX=35,gapY=27;
+ const w=430,h=135,gap=35;
  const startX=65,startY=205;
 
  items.forEach((item,i)=>{
   const col=i%2;
   const row=Math.floor(i/2);
-  const x=startX+col*(w+gapX);
-  const y=startY+row*(h+gapY);
+  const x=startX+col*(w+gap);
+  const y=startY+row*(h+27);
 
-  const gradient=ctx.createLinearGradient(x,y,x+w,y+h);
-  gradient.addColorStop(0,'rgba(0,195,255,.42)');
-  gradient.addColorStop(1,'rgba(110,60,255,.38)');
-
-  ctx.fillStyle=gradient;
+  ctx.fillStyle='rgba(0,185,255,.28)';
   ctx.beginPath();
   ctx.roundRect(x,y,w,h,25);
   ctx.fill();
 
-  ctx.strokeStyle='#48dfff';
+  ctx.strokeStyle='#45ddff';
   ctx.lineWidth=3;
   ctx.stroke();
 
-  ctx.fillStyle='#fff';
+  ctx.fillStyle='white';
   ctx.font='bold 35px Arial';
-  ctx.fillText(item[0],x+w/2,y+83);
+  ctx.fillText(item[0],x+w/2,y+82);
 
-  menuButtons.push({
+  buttons.push({
    x,y,w,h,action:item[1]
   });
  });
 
- ctx.fillStyle='#b8eaff';
+ ctx.fillStyle='#b9eaff';
  ctx.font='22px Arial';
- ctx.fillText(menuMessage,512,965);
+ ctx.fillText('LEFT TRIGGER: MOVE MENU',512,960);
 
  menuTexture.needsUpdate=true;
 }
 
-function showMessage(message){
- menuMessage=message;
- drawMenu();
-}
-
 drawMenu();
 
+function showMessage(text){
+ console.log(text);
+}
 
-/* =================================
-   4. وحدات التحكم
-================================= */
 
-const controllers=[];
-const controllerRays=[];
+/* ===================================
+   CONTROLLERS
+=================================== */
 
 for(let i=0;i<2;i++){
  const controller=renderer.xr.getController(i);
@@ -335,31 +443,15 @@ for(let i=0;i<2;i++){
  const line=new THREE.Line(
   geometry,
   new THREE.LineBasicMaterial({
-   color:0x00ff65,
-   transparent:true,
-   opacity:.95
+   color:0x00ff65
   })
  );
 
  controller.add(line);
-
- const cursor=new THREE.Mesh(
-  new THREE.RingGeometry(.012,.022,32),
-  new THREE.MeshBasicMaterial({
-   color:0x00ff65,
-   side:THREE.DoubleSide
-  })
- );
-
- cursor.position.z=-1;
- controller.add(cursor);
-
- controllerRays.push({line,cursor});
+ controllerLines.push(line);
 }
 
 function getRay(controller){
- controller.updateMatrixWorld(true);
-
  const origin=new THREE.Vector3();
  origin.setFromMatrixPosition(controller.matrixWorld);
 
@@ -369,7 +461,7 @@ function getRay(controller){
  return new THREE.Ray(origin,direction);
 }
 
-function menuHit(controller){
+function getMenuHit(controller){
  raycaster.ray.copy(getRay(controller));
  const hits=raycaster.intersectObject(menu,false);
  return hits.length?hits[0]:null;
@@ -381,130 +473,96 @@ function getButton(hit){
  const x=hit.uv.x*1024;
  const y=(1-hit.uv.y)*1024;
 
- return menuButtons.find(b=>
+ return buttons.find(b=>
   x>=b.x&&x<=b.x+b.w&&
   y>=b.y&&y<=b.y+b.h
  );
 }
 
 
-/* =================================
-   5. تحريك القائمة باليد اليسرى
-================================= */
+/* ===================================
+   MENU MOVEMENT
+=================================== */
 
-function grabMenu(){
- const hit=menuHit(controllers[0]);
+controllers[0].addEventListener('selectstart',()=>{
+ const hit=getMenuHit(controllers[0]);
+ if(hit){
+  menuDragging=true;
+  playSound(500,.08);
+ }
+});
 
- if(!hit)return false;
-
- menuDragging=true;
- sound(500);
- return true;
-}
+controllers[0].addEventListener('selectend',()=>{
+ menuDragging=false;
+});
 
 function updateMenu(){
  if(!menuDragging)return;
 
- const controller=controllers[0];
- const ray=getRay(controller);
+ const ray=getRay(controllers[0]);
 
  menu.position.copy(ray.origin).add(
   ray.direction.clone().multiplyScalar(.55)
  );
 
- menu.quaternion.copy(controller.quaternion);
- menu.updateMatrixWorld(true);
+ menu.quaternion.copy(controllers[0].quaternion);
 }
 
 
-/* =================================
-   6. Hit Test
-================================= */
+/* ===================================
+   HIT TEST
+=================================== */
 
-async function setupHitTest(session){
- hitSources={};
-
+async function prepareHitTest(session){
  try{
-  const viewerSpace=await session.requestReferenceSpace('viewer');
+  const viewer=await session.requestReferenceSpace('viewer');
 
-  hitSources.viewer=await session.requestHitTestSource({
-   space:viewerSpace
+  hitSource=await session.requestHitTestSource({
+   space:viewer
   });
- }catch(error){
-  console.warn('Viewer hit test unavailable',error);
+ }catch(e){
+  console.warn('Hit Test unavailable',e);
  }
-
- for(const input of session.inputSources){
-  if(input.targetRayMode==='tracked-pointer'){
-   try{
-    hitSources[input.handedness]=
-     await session.requestHitTestSource({
-      space:input.targetRaySpace
-     });
-   }catch(error){
-    console.warn('Controller hit test unavailable',error);
-   }
-  }
- }
-
- session.addEventListener('inputsourceschange',async event=>{
-  for(const input of event.added){
-   if(input.targetRayMode==='tracked-pointer'){
-    try{
-     hitSources[input.handedness]=
-      await session.requestHitTestSource({
-       space:input.targetRaySpace
-      });
-    }catch(error){}
-   }
-  }
- });
 }
 
 function updateHitTest(frame){
- if(!frame)return;
+ if(!frame||!hitSource)return;
 
- const reference=renderer.xr.getReferenceSpace();
- if(!reference)return;
+ try{
+  const results=frame.getHitTestResults(hitSource);
 
- for(const [hand,source] of Object.entries(hitSources)){
-  if(!source)continue;
+  if(results.length){
+   const pose=results[0].getPose(
+    renderer.xr.getReferenceSpace()
+   );
 
-  try{
-   const results=frame.getHitTestResults(source);
+   if(pose){
+    const p=pose.transform.position;
 
-   if(results.length){
-    const pose=results[0].getPose(reference);
-
-    if(pose){
-     const p=pose.transform.position;
-     const q=pose.transform.orientation;
-
-     hitPoints[hand]={
-      point:new THREE.Vector3(p.x,p.y,p.z),
-      rotation:new THREE.Quaternion(q.x,q.y,q.z,q.w)
-     };
-    }
+    hitPoints.right=new THREE.Vector3(
+     p.x,p.y,p.z
+    );
    }
-  }catch(error){}
- }
+  }
+ }catch(e){}
 }
 
 function surfacePoint(){
- if(hitPoints.right){
-  return hitPoints.right.point.clone();
- }
+ if(hitPoints.right)return hitPoints.right.clone();
 
  const ray=getRay(controllers[1]);
- return ray.origin.clone().add(ray.direction.multiplyScalar(1.5));
+
+ return ray.origin.clone().add(
+  ray.direction.multiplyScalar(1.5)
+ );
 }
 
 
-/* =================================
-   7. مواد المجسمات
-================================= */
+/* ===================================
+   MATERIALS
+=================================== */
 
-function mat(color,metal=.3,rough=.25){
+function makeMat(color,metal=.3,rough=.25){
  return new THREE.MeshStandardMaterial({
   color,
   metalness:metal,
@@ -514,9 +572,9 @@ function mat(color,metal=.3,rough=.25){
  });
 }
 
-function box(parent,w,h,d,x,y,z,material){
+function addBox(parent,w,h,d,x,y,z,mat){
  const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),material
+  new THREE.BoxGeometry(w,h,d),mat
  );
  mesh.position.set(x,y,z);
  parent.add(mesh);
@@ -524,57 +582,40 @@ function box(parent,w,h,d,x,y,z,material){
 }
 
 
-/* =================================
-   8. شاشة Gaming
-================================= */
+/* ===================================
+   GAMING MONITOR
+=================================== */
 
-function landscape(){
+function makeLandscape(){
  const canvas=document.createElement('canvas');
  canvas.width=1024;
  canvas.height=512;
-
  const c=canvas.getContext('2d');
 
- const sky=c.createLinearGradient(0,0,0,512);
- sky.addColorStop(0,'#061b45');
- sky.addColorStop(.45,'#1e72a0');
- sky.addColorStop(1,'#ff9d69');
+ const gradient=c.createLinearGradient(0,0,0,512);
+ gradient.addColorStop(0,'#081d52');
+ gradient.addColorStop(.5,'#298bb0');
+ gradient.addColorStop(1,'#ff9c6d');
 
- c.fillStyle=sky;
+ c.fillStyle=gradient;
  c.fillRect(0,0,1024,512);
 
- c.fillStyle='#ffe1a5';
+ c.fillStyle='#ffe0a3';
  c.beginPath();
- c.arc(780,180,65,0,Math.PI*2);
+ c.arc(790,170,60,0,Math.PI*2);
  c.fill();
 
  c.fillStyle='#102e50';
  c.beginPath();
  c.moveTo(0,390);
- c.lineTo(180,180);
- c.lineTo(330,350);
- c.lineTo(510,140);
- c.lineTo(720,390);
- c.lineTo(900,220);
- c.lineTo(1024,370);
+ c.lineTo(200,170);
+ c.lineTo(360,360);
+ c.lineTo(560,130);
+ c.lineTo(800,390);
+ c.lineTo(1024,240);
  c.lineTo(1024,512);
  c.lineTo(0,512);
  c.fill();
-
- c.fillStyle='#0b594f';
- c.beginPath();
- c.moveTo(0,430);
- c.lineTo(230,300);
- c.lineTo(450,440);
- c.lineTo(690,310);
- c.lineTo(1024,430);
- c.lineTo(1024,512);
- c.lineTo(0,512);
- c.fill();
-
- c.fillStyle='white';
- c.font='bold 32px Arial';
- c.fillText('MR GAMING WORLD',35,65);
 
  const texture=new THREE.CanvasTexture(canvas);
  texture.colorSpace=THREE.SRGBColorSpace;
@@ -583,61 +624,53 @@ function landscape(){
 
 function createMonitor(){
  const group=new THREE.Group();
- group.name='Gaming Monitor';
 
- const black=mat(0x10141d,.75,.2);
- const frame=mat(0x242b38,.8,.2);
- const blue=mat(0x00bfff,.35,.2);
- blue.emissiveIntensity=1.5;
+ const black=makeMat(0x111722,.8,.2);
+ const blue=makeMat(0x00cfff,.4,.2);
+ blue.emissiveIntensity=1.6;
 
- box(group,1.35,.78,.065,0,.48,0,black);
+ addBox(group,1.35,.78,.065,0,.48,0,black);
 
  const screen=new THREE.Mesh(
   new THREE.PlaneGeometry(1.27,.70),
-  new THREE.MeshBasicMaterial({map:landscape()})
+  new THREE.MeshBasicMaterial({map:makeLandscape()})
  );
 
  screen.position.set(0,.48,.035);
  group.add(screen);
 
- box(group,1.38,.025,.07,0,.08,0,blue);
- box(group,.12,.31,.09,0,-.05,0,frame);
- box(group,.48,.045,.25,0,-.22,0,black);
+ addBox(group,1.38,.025,.07,0,.08,0,blue);
+ addBox(group,.12,.31,.09,0,-.05,0,black);
+ addBox(group,.48,.045,.25,0,-.22,0,black);
 
- const light=new THREE.PointLight(0x00aaff,1.2,2);
- light.position.set(0,.5,-.15);
- group.add(light);
-
- const purple=new THREE.PointLight(0x8844ff,.7,1.5);
- purple.position.set(.5,.5,-.1);
- group.add(purple);
+ const glow=new THREE.PointLight(0x00bfff,1.4,2);
+ glow.position.set(0,.5,-.15);
+ group.add(glow);
 
  return group;
 }
 
 
-/* =================================
-   9. كمبيوتر Gaming
-================================= */
+/* ===================================
+   GAMING PC
+=================================== */
 
 function createPC(){
  const group=new THREE.Group();
- group.name='RTX Gaming PC';
 
- const black=mat(0x10151d,.85,.22);
- const rgb=mat(0x00dfff,.4,.2);
+ const black=makeMat(0x10151d,.85,.22);
+ const rgb=makeMat(0x00dfff,.4,.2);
  rgb.emissiveIntensity=1.7;
 
- box(group,.58,1.05,.52,0,.52,0,black);
+ addBox(group,.58,1.05,.52,0,.52,0,black);
 
  const glass=new THREE.Mesh(
   new THREE.BoxGeometry(.008,.92,.43),
   new THREE.MeshPhysicalMaterial({
    color:0x72caff,
    transparent:true,
-   opacity:.18,
-   roughness:.08,
-   metalness:.5
+   opacity:.2,
+   roughness:.08
   })
  );
 
@@ -650,63 +683,50 @@ function createPC(){
   const fan=new THREE.Group();
   fan.position.set(-.305,.82-i*.29,.08);
 
-  const ring=new THREE.Mesh(
+  fan.add(new THREE.Mesh(
    new THREE.TorusGeometry(.105,.012,8,32),rgb
-  );
-  fan.add(ring);
+  ));
 
   for(let j=0;j<5;j++){
    const blade=new THREE.Mesh(
     new THREE.BoxGeometry(.035,.12,.018),
-    mat(0x42aaff,.3,.3)
+    makeMat(0x42aaff)
    );
 
-   const angle=j*Math.PI*2/5;
+   const a=j*Math.PI*2/5;
    blade.position.set(
-    Math.cos(angle)*.045,
-    Math.sin(angle)*.045,
+    Math.cos(a)*.045,
+    Math.sin(a)*.045,
     0
    );
-   blade.rotation.z=angle;
+
+   blade.rotation.z=a;
    fan.add(blade);
   }
-
-  const hub=new THREE.Mesh(
-   new THREE.CylinderGeometry(.025,.025,.025,20),rgb
-  );
-
-  hub.rotation.x=Math.PI/2;
-  fan.add(hub);
 
   group.add(fan);
   fans.push(fan);
  }
 
- box(
+ addBox(
   group,.36,.12,.22,.02,.43,.04,
-  mat(0x161c29,.8,.2)
+  makeMat(0x202b3c,.8,.2)
  );
 
- box(group,.22,.035,.012,.02,.43,.16,rgb);
+ addBox(group,.22,.035,.012,.02,.43,.16,rgb);
 
- const light=new THREE.PointLight(0x00cfff,1.4,1.3);
- light.position.set(0,.55,.15);
- group.add(light);
-
- const purple=new THREE.PointLight(0x9933ff,.8,1.2);
- purple.position.set(.1,.8,-.1);
- group.add(purple);
+ const glow=new THREE.PointLight(0x00cfff,1.3,1.3);
+ glow.position.set(0,.55,.15);
+ group.add(glow);
 
  group.userData.fans=fans;
  return group;
 }
 
 
-/* =================================
-   10. وضع الموديلات
-================================= */
-
-const models=[];
+/* ===================================
+   MODEL MANAGEMENT
+=================================== */
 
 function spawnModel(object){
  object.position.copy(surfacePoint());
@@ -715,16 +735,14 @@ function spawnModel(object){
 
  scene.add(object);
  models.push(object);
-
  selectedModel=object;
- activeMode='MODELS';
 
+ activeMode='MODELS';
  drawMenu();
- showMessage('MODEL READY - MOVE IT');
- sound(850);
+ playSound(850,.12);
 }
 
-function moveSelectedModel(){
+function moveModel(){
  if(!selectedModel)return;
 
  selectedModel.position.copy(surfacePoint());
@@ -732,21 +750,22 @@ function moveSelectedModel(){
 }
 
 function rotateModel(){
- if(!selectedModel)return;
- selectedModel.rotation.y+=Math.PI/8;
- sound(700);
+ if(selectedModel){
+  selectedModel.rotation.y+=Math.PI/8;
+  playSound(700,.1);
+ }
 }
 
 function resizeModel(factor){
- if(!selectedModel)return;
- selectedModel.scale.multiplyScalar(factor);
- sound(600);
+ if(selectedModel){
+  selectedModel.scale.multiplyScalar(factor);
+ }
 }
 
 
-/* =================================
-   11. استيراد GLB
-================================= */
+/* ===================================
+   GLB IMPORT
+=================================== */
 
 const upload=document.getElementById('upload');
 const loader=new GLTFLoader();
@@ -756,7 +775,7 @@ upload.addEventListener('change',event=>{
  if(!file)return;
 
  if(!file.name.toLowerCase().endsWith('.glb')){
-  showMessage('SELECT A GLB FILE');
+  showMessage('Choose a GLB file');
   return;
  }
 
@@ -769,14 +788,11 @@ upload.addEventListener('change',event=>{
   const size=bounds.getSize(new THREE.Vector3());
   const center=bounds.getCenter(new THREE.Vector3());
 
-  const largest=Math.max(size.x,size.y,size.z);
-
-  if(largest>0)object.scale.setScalar(.6/largest);
+  const max=Math.max(size.x,size.y,size.z);
+  if(max>0)object.scale.setScalar(.6/max);
 
   object.position.sub(center);
-
   spawnModel(object);
-  showMessage('GLB IMPORTED');
 
   URL.revokeObjectURL(url);
  },undefined,error=>{
@@ -789,16 +805,16 @@ upload.addEventListener('change',event=>{
 });
 
 
-/* =================================
-   12. RGB رسم النيون
-================================= */
+/* ===================================
+   RGB DRAWING
+=================================== */
 
 function makeTube(points,color){
  if(points.length<2)return null;
 
  const curve=new THREE.CatmullRomCurve3(points);
 
- const mesh=new THREE.Mesh(
+ return new THREE.Mesh(
   new THREE.TubeGeometry(
    curve,Math.max(12,points.length*5),.006,8,false
   ),
@@ -808,26 +824,6 @@ function makeTube(points,color){
    opacity:.96
   })
  );
-
- return mesh;
-}
-
-function updateStroke(){
- if(!currentStroke)return;
-
- if(currentStroke.object){
-  scene.remove(currentStroke.object);
-  currentStroke.object.geometry.dispose();
-  currentStroke.object=null;
- }
-
- if(currentStroke.points.length>=2){
-  currentStroke.object=makeTube(
-   currentStroke.points,currentStroke.color
-  );
-
-  if(currentStroke.object)scene.add(currentStroke.object);
- }
 }
 
 function startStroke(){
@@ -835,7 +831,6 @@ function startStroke(){
   currentStroke={
    points:[],
    color:rgbColor,
-   type:rgbType,
    object:null
   };
 
@@ -844,125 +839,47 @@ function startStroke(){
 
  drawing=true;
  addStrokePoint();
- sound(520,.05);
 }
 
 function addStrokePoint(){
  if(!drawing||!currentStroke)return;
 
  const point=surfacePoint();
- const last=currentStroke.points[
-  currentStroke.points.length-1
- ];
+ const last=currentStroke.points.at(-1);
 
  if(last&&last.distanceTo(point)<.012)return;
 
- currentStroke.points.push(point.clone());
- updateStroke();
+ currentStroke.points.push(point);
+
+ if(currentStroke.object){
+  scene.remove(currentStroke.object);
+  currentStroke.object.geometry.dispose();
+ }
+
+ currentStroke.object=makeTube(
+  currentStroke.points,currentStroke.color
+ );
+
+ if(currentStroke.object)scene.add(currentStroke.object);
 }
 
 function pauseStroke(){
  drawing=false;
- showMessage('PAUSED - CONTINUE WITH TRIGGER');
 }
 
 function finishStroke(){
  drawing=false;
  currentStroke=null;
- sound(950);
- showMessage('RGB DRAWING SAVED');
+ playSound(950,.15);
 }
 
 
-/* =================================
-   13. ADD
-================================= */
+/* ===================================
+   BUTTON ACTIONS
+=================================== */
 
-function startAdd(){
- if(!addStarted){
-  addPoints=[];
-  addStarted=true;
- }
-
- adding=true;
- sound(520);
-}
-
-function updateAdd(){
- if(!adding)return;
-
- const p=surfacePoint();
- const last=addPoints[addPoints.length-1];
-
- if(!last||last.distanceTo(p)>.025){
-  addPoints.push(p.clone());
- }
-
- if(addPreview){
-  scene.remove(addPreview);
-  addPreview.geometry.dispose();
-  addPreview=null;
- }
-
- if(addPoints.length>=3){
-  const origin=addPoints[0];
-  const shape=new THREE.Shape();
-
-  shape.moveTo(0,0);
-
-  for(let i=1;i<addPoints.length;i++){
-   shape.lineTo(
-    addPoints[i].x-origin.x,
-    addPoints[i].y-origin.y
-   );
-  }
-
-  shape.closePath();
-
-  const colors={
-   STARS:0x9deaff,
-   RAIN:0x4baaff,
-   NEON:rgbColor,
-   GRID:0x00eaff,
-   ENERGY:0xb85aff
-  };
-
-  addPreview=new THREE.Mesh(
-   new THREE.ShapeGeometry(shape),
-   new THREE.MeshBasicMaterial({
-    color:colors[addType]||rgbColor,
-    transparent:true,
-    opacity:.65,
-    side:THREE.DoubleSide
-   })
-  );
-
-  addPreview.position.copy(origin);
-  scene.add(addPreview);
- }
-}
-
-function pauseAdd(){
- adding=false;
- showMessage('ADD PAUSED - CONTINUE WITH TRIGGER');
-}
-
-function finishAdd(){
- adding=false;
- addStarted=false;
- addPoints=[];
- addPreview=null;
- sound(900);
- showMessage('ADD FINISHED');
-}
-
-
-/* =================================
-   14. أوامر القائمة
-================================= */
-
-function action(name){
- sound(750);
+function runAction(name){
+ playSound(700,.08);
 
  if(name==='HOME'){
   activeMode='HOME';
@@ -976,17 +893,6 @@ function action(name){
   return;
  }
 
- if(name==='DONE'){
-  if(activeMode==='RGB')finishStroke();
-  if(activeMode==='ADD')finishAdd();
-  return;
- }
-
- if(name==='UPLOAD'){
-  upload.click();
-  return;
- }
-
  if(name==='MONITOR'){
   spawnModel(createMonitor());
   return;
@@ -994,6 +900,11 @@ function action(name){
 
  if(name==='PC'){
   spawnModel(createPC());
+  return;
+ }
+
+ if(name==='UPLOAD'){
+  upload.click();
   return;
  }
 
@@ -1014,9 +925,13 @@ function action(name){
 
  if(name==='PLACE'){
   selectedModel=null;
-  rightHoldingModel=false;
-  showMessage('MODEL PLACED');
-  sound(1000);
+  holdingModel=false;
+  showMessage('MODEL FIXED');
+  return;
+ }
+
+ if(name==='DONE'){
+  if(activeMode==='RGB')finishStroke();
   return;
  }
 
@@ -1029,52 +944,26 @@ function action(name){
 
  if(colors[name]){
   rgbColor=colors[name];
-  showMessage('COLOR UPDATED');
   return;
  }
 
- if(['LINE','GLOW','PULSE'].includes(name)){
-  rgbType=name;
-  showMessage('RGB '+name);
+ if(name==='LINE'||name==='GLOW'){
+  activeMode='RGB';
   return;
  }
-
- if(['STARS','RAIN','NEON','GRID','ENERGY'].includes(name)){
-  addType=name;
-  startAdd();
-  return;
- }
-
-
 }
 
 
-/* =================================
-   15. أزرار Trigger
-================================= */
+/* ===================================
+   RIGHT CONTROLLER
+=================================== */
 
-// اليد اليسرى: إمساك القائمة وتحريكها
-controllers[0].addEventListener('selectstart',()=>{
- grabMenu();
-});
-
-controllers[0].addEventListener('selectend',()=>{
- menuDragging=false;
- sound(650);
-});
-
-
-// اليد اليمنى: ضغط الأزرار أو الرسم أو الموديل
 controllers[1].addEventListener('selectstart',()=>{
- const hit=menuHit(controllers[1]);
+ const hit=getMenuHit(controllers[1]);
 
  if(hit){
   const button=getButton(hit);
-
-  if(button){
-   action(button.action);
-  }
-
+  if(button)runAction(button.action);
   return;
  }
 
@@ -1083,34 +972,52 @@ controllers[1].addEventListener('selectstart',()=>{
   return;
  }
 
- if(activeMode==='ADD'){
-  startAdd();
-  return;
- }
-
  if(activeMode==='MODELS'&&selectedModel){
-  rightHoldingModel=true;
-  moveSelectedModel();
+  holdingModel=true;
+  moveModel();
  }
 });
 
 controllers[1].addEventListener('selectend',()=>{
  if(activeMode==='RGB')pauseStroke();
-
- if(activeMode==='ADD')pauseAdd();
-
- rightHoldingModel=false;
+ holdingModel=false;
 });
 
 
-/* =================================
-   16. الشعاع الأخضر
-================================= */
+/* ===================================
+   LEFT CONTROLLER
+=================================== */
+
+controllers[0].addEventListener('selectstart',()=>{
+ const hit=getMenuHit(controllers[0]);
+ if(hit)menuDragging=true;
+});
+
+controllers[0].addEventListener('selectend',()=>{
+ menuDragging=false;
+});
+
+
+/* ===================================
+   UPDATE
+=================================== */
+
+function updateMenu(){
+ if(!menuDragging)return;
+
+ const ray=getRay(controllers[0]);
+
+ menu.position.copy(ray.origin).add(
+  ray.direction.clone().multiplyScalar(.55)
+ );
+
+ menu.quaternion.copy(controllers[0].quaternion);
+}
 
 function updateRays(){
  controllers.forEach((controller,index)=>{
   const ray=getRay(controller);
-  const data=controllerRays[index];
+  const line=controllerLines[index];
 
   let distance=5;
 
@@ -1121,27 +1028,13 @@ function updateRays(){
    distance=Math.min(distance,hits[0].distance);
   }
 
-  if(index===1&&hitPoints.right){
-   const d=ray.origin.distanceTo(hitPoints.right.point);
-   if(d>.05)distance=Math.min(distance,d);
-  }
-
-  const positions=data.line.geometry.attributes.position;
-
-  positions.setXYZ(0,0,0);
-  positions.setXYZ(1,0,-distance);
-
-  positions.needsUpdate=true;
-  data.line.geometry.computeBoundingSphere();
-
-  data.cursor.position.set(0,0,-distance);
- }
-);
-
-
-/* =================================
-   17. تحديث المراوح
-================================= */
+  const attr=line.geometry.attributes.position;
+  attr.setXYZ(0,0,0);
+  attr.setXYZ(1,0,-distance);
+  attr.needsUpdate=true;
+  line.geometry.computeBoundingSphere();
+ });
+}
 
 function updateModels(delta){
  for(const model of models){
@@ -1154,43 +1047,31 @@ function updateModels(delta){
 }
 
 
-/* =================================
-   18. تشغيل Mixed Reality
-================================= */
+/* ===================================
+   START MIXED REALITY
+=================================== */
 
-const startButton=document.getElementById('startBtn');
-const errorBox=document.getElementById('error');
+let starting=false;
 
-startButton.addEventListener('click',async()=>{
- errorBox.textContent='';
- startButton.disabled=true;
- startButton.textContent='STARTING...';
+enterButton.addEventListener('click',()=>{
+ if(starting)return;
+
+ starting=true;
+ enterButton.disabled=true;
+ enterButton.textContent='CONNECTING...';
+ message.textContent='Connecting to Meta Quest...';
+
+ // نطلب الجلسة مباشرة من حدث الضغط.
+ // لا ننتظر isSessionSupported قبل هذا الطلب.
+ if(!navigator.xr){
+  fail('WebXR غير متوفر. افتح الصفحة من متصفح Meta Quest.');
+  return;
+ }
+
+ let sessionPromise;
 
  try{
-  if(!window.isSecureContext){
-   throw new Error(
-    'يجب فتح الصفحة عبر HTTPS وليس file://'
-   );
-  }
-
-  if(!navigator.xr){
-   throw new Error(
-    'WebXR غير متوفر. افتح الصفحة من متصفح Meta Quest.'
-   );
-  }
-
-  const supported=await navigator.xr.isSessionSupported(
-   'immersive-ar'
-  );
-
-  if(!supported){
-   throw new Error(
-    'متصفحك لا يدعم immersive-ar حالياً.'
-   );
-  }
-
-  // hit-test أصبح اختيارياً حتى لا يمنع بدء الجلسة
-  const session=await navigator.xr.requestSession(
+  sessionPromise=navigator.xr.requestSession(
    'immersive-ar',
    {
     optionalFeatures:[
@@ -1201,57 +1082,83 @@ startButton.addEventListener('click',async()=>{
     ]
    }
   );
-
-  xrSession=session;
-
-  await renderer.xr.setSession(session);
-
-  document.getElementById('start').style.display='none';
-
-  await setupHitTest(session);
-
-  showMessage('MIXED REALITY READY');
-  sound(900);
-
-  session.addEventListener('end',()=>{
-   xrSession=null;
-   document.getElementById('start').style.display='flex';
-   startButton.disabled=false;
-   startButton.textContent='START MIXED REALITY';
-  });
-
  }catch(error){
-  console.error(error);
+  fail(error.message);
+  return;
+ }
 
-  errorBox.textContent=
-   'خطأ: '+(error.message||String(error));
+ sessionPromise.then(async session=>{
+  try{
+   await renderer.xr.setSession(session);
 
-  startButton.disabled=false;
-  startButton.textContent='TRY AGAIN';
+   document.getElementById('intro').style.display='none';
+   message.textContent='';
+
+   try{
+    const viewer=await session.requestReferenceSpace('viewer');
+    hitSource=await session.requestHitTestSource({
+     space:viewer
+    });
+   }catch(e){
+    console.warn('Hit Test not available:',e);
+   }
+
+   session.addEventListener('end',()=>{
+    document.getElementById('intro').style.display='flex';
+    enterButton.disabled=false;
+    enterButton.textContent='ENTER MIXED REALITY';
+    starting=false;
+   });
+
+   playSound(900,.3);
+   drawMenu();
+
+  }catch(error){
+   fail(error.message);
+  }
+ }).catch(error=>{
+  fail(error.message||'تعذر بدء Mixed Reality');
+ });
+
+ function fail(text){
+  console.error(text);
+  message.textContent='تعذر التشغيل: '+text;
+  enterButton.disabled=false;
+  enterButton.textContent='TRY AGAIN';
+  starting=false;
  }
 });
 
 
-/* =================================
-   19. حلقة العرض
-================================= */
+/* ===================================
+   RENDER LOOP
+=================================== */
 
 renderer.setAnimationLoop((time,frame)=>{
  const delta=Math.min(clock.getDelta(),.05);
 
- if(frame){
-  updateHitTest(frame);
+ if(frame&&hitSource){
+  try{
+   const results=frame.getHitTestResults(hitSource);
+
+   if(results.length){
+    const pose=results[0].getPose(
+     renderer.xr.getReferenceSpace()
+    );
+
+    if(pose){
+     const p=pose.transform.position;
+     hitPoints.right=new THREE.Vector3(p.x,p.y,p.z);
+    }
+   }
+  }catch(e){}
  }
 
  updateMenu();
  updateRays();
 
  if(drawing)addStrokePoint();
- if(adding)updateAdd();
-
- if(rightHoldingModel){
-  moveSelectedModel();
- }
+ if(holdingModel)moveModel();
 
  updateModels(delta);
 
@@ -1259,9 +1166,9 @@ renderer.setAnimationLoop((time,frame)=>{
 });
 
 
-/* =================================
-   20. تغيير حجم الشاشة
-================================= */
+/* ===================================
+   RESIZE
+=================================== */
 
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
